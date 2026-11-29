@@ -1,5 +1,5 @@
 export const SITE_URL = 'https://marcoscamara.com';
-export const SITE_NAME = "Marcos Cámara's blog";
+export const SITE_NAME = 'Marcos Cámara';
 
 export const GITHUB_URL = 'https://github.com/MarcosCamara01';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/marcospenelascamara';
@@ -14,9 +14,9 @@ export const AUTHOR = {
   alternateName: ['Marcos Cámara', 'MPC'],
   url: SITE_URL,
   image: `${SITE_URL}/images/personal/marcos.webp`,
-  jobTitle: 'Full-stack developer',
+  jobTitle: 'Full-stack engineer',
   description:
-    'Full-stack developer at Togga building legal AI workspaces, Next.js applications, and production AI agents.',
+    'Full-stack engineer at Togga building legal AI workspaces, Next.js applications, and production AI agents.',
   knowsAbout: [
     'Next.js',
     'TypeScript',

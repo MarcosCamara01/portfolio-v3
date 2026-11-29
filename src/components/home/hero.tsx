@@ -12,11 +12,12 @@ export function Hero() {
 
       <div className="hero-intro mt-5 flex max-w-[520px] flex-col gap-2.5 md:mt-6 md:gap-3">
         <p className="text-[19px] font-semibold leading-[1.3] md:text-xl">
-          Full-stack developer at Togga.
+          Full-stack engineer at Togga.
         </p>
         <p className="text-[15px] leading-[1.55] text-sub md:text-base">
-          I like building products end to end, which is what I do at Togga. Here I write about AI
-          agents, the models behind them and how they behave in production.
+          Building production web products end to end: AI agents, backend APIs, interfaces, and
+          payments. Here I check AI launches against their own docs and benchmarks, and write about
+          Next.js performance.
         </p>
         <div className="label mt-3 flex flex-wrap gap-2">
           <Link

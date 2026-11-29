@@ -26,7 +26,7 @@ export default function Home() {
               url: `${SITE_URL}/`,
               name: 'Marcos Cámara',
               description:
-                'Personal site and engineering blog of Marcos Cámara, full-stack developer working on Next.js applications and production AI agents.',
+                'Personal site and engineering blog of Marcos Cámara, full-stack engineer working on Next.js applications and production AI agents.',
               inLanguage: 'en',
               publisher: { '@id': `${SITE_URL}/#person` },
             },
@@ -34,7 +34,7 @@ export default function Home() {
               '@type': 'ProfilePage',
               '@id': `${SITE_URL}/#profilepage`,
               url: `${SITE_URL}/`,
-              name: 'Marcos Cámara — Full-Stack Developer',
+              name: 'Marcos Cámara · Full-Stack Engineer',
               isPartOf: { '@id': `${SITE_URL}/#website` },
               mainEntity: { '@id': `${SITE_URL}/#person` },
             },

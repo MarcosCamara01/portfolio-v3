@@ -2,7 +2,7 @@ import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Marcos Cámara, full-stack developer';
+export const alt = 'Marcos Cámara, full-stack engineer';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -53,7 +53,7 @@ export default async function Image() {
           </span>
         </div>
         <div style={{ display: 'flex', marginTop: 36, fontSize: 38, color: SUB }}>
-          Full-stack developer · Next.js and AI agents
+          Full-stack engineer · Next.js and AI agents
         </div>
       </div>
     </div>,

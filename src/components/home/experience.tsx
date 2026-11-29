@@ -4,15 +4,16 @@ const JOBS = [
   {
     when: '2024 — Now',
     company: { name: 'Togga', url: 'https://togga.com' },
-    role: 'Full-stack developer',
+    role: 'Full-stack engineer',
     description:
-      'Togga is a workspace for law firms, now in beta. I work across the whole product, from the legal AI chat to the three.js canvas and payments.',
+      'Workspace for law firms, in beta. Building the legal AI chat, the Three.js canvas, and the billing flow.',
   },
   {
     when: '2023 — 2024',
     company: null,
-    role: 'Freelance developer',
-    description: 'Built complete products for different clients.',
+    role: 'Independent full-stack engineer',
+    description:
+      'Designed, built, and shipped full-stack web applications end to end for external clients.',
   },
 ];
 

@@ -43,11 +43,10 @@ export function ArticleFooter({ posts }: { posts: Post[] }) {
           </div>
         </div>
         <p className="text-[15px] leading-[1.55] text-sub">
-          Full-stack developer at Togga, a workspace for law firms, where I build the product end to
-          end, from the legal AI chat to payments. I also maintain an open-source Next.js
-          storefront, and here I check AI launches against their docs and benchmarks. If something
-          in this post is wrong or out of date, tell me on <A href={X_URL}>X</A> and I&apos;ll fix
-          it, or see other ways to <A href="/contact">get in touch</A>.
+          Full-stack engineer at Togga. Building the legal AI chat, the Three.js canvas, and the
+          billing flow. I maintain an open-source Next.js storefront with over 230 GitHub stars.
+          Spot an error in this post? Message me on <A href={X_URL}>X</A>, or reach me on the{' '}
+          <A href="/contact">contact page</A>.
         </p>
       </div>
 

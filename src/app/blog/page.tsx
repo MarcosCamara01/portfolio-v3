@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 
 export default async function BlogPage() {
   const posts = await getPosts();
-  const since = posts.at(-1)?.year;
 
   return (
     <section>
@@ -43,10 +42,7 @@ export default async function BlogPage() {
           ],
         }}
       />
-      <PageHeading title="Writing">
-        I read the docs, the repo and the benchmark table behind an AI launch, then write about what
-        holds up. The older posts are about making Next.js fast. {posts.length} posts since {since}.
-      </PageHeading>
+      <PageHeading title="Writing" />
 
       <PostList posts={posts} />
     </section>

@@ -48,15 +48,12 @@ export default function ContactPage() {
       />
 
       <PageHeading title="Contact">
-        Three ways to reach me, each for a different kind of message.
+        Direct channels for hiring, technical discussions, and open-source work.
       </PageHeading>
 
       <div className="mt-4">
-        <H2>1. Roles and hiring</H2>
-        <P>
-          Recruiters, hiring managers and anyone with a full-stack role in mind: send me a message
-          on LinkedIn.
-        </P>
+        <H2>1. Hiring and roles</H2>
+        <P>For full-stack, Next.js, or AI engineering roles, message me on LinkedIn.</P>
         <div className="label mt-5 flex flex-wrap gap-2">
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={FILL}>
             <span>Message me on LinkedIn</span>
@@ -64,10 +61,9 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <H2>2. Posts and ideas</H2>
+        <H2>2. Technical discussions</H2>
         <P>
-          Found something wrong or out of date in a post, or want to talk about AI agents, models or
-          Next.js? Write to me on X.
+          For feedback on an article or questions about AI agents and Next.js, write to me on X.
         </P>
         <div className="label mt-3 flex flex-wrap gap-2">
           <a href={X_URL} target="_blank" rel="noopener noreferrer" className={LINE}>
@@ -76,8 +72,8 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <H2>3. Code</H2>
-        <P>Issues and pull requests on my open-source projects go on GitHub.</P>
+        <H2>3. Open source</H2>
+        <P>Open an issue or pull request on GitHub.</P>
         <div className="label mt-3 flex flex-wrap gap-2">
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={LINE}>
             <GitHub />
