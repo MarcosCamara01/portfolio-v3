@@ -12,7 +12,6 @@ const LINKS = [
     href: '/blog',
     active: (path: string) => path === '/blog' || /^\/\d{4}\//.test(path),
   },
-  { label: 'About', href: '/about', active: (path: string) => path === '/about' },
   { label: 'Contact', href: '/contact', active: (path: string) => path === '/contact' },
 ];
 
@@ -26,8 +25,7 @@ export function SiteHeader() {
         <span className="sr-only">Marcos Cámara</span>
       </Link>
 
-      {/* Tighter padding below md keeps all three links and the toggle on one line at 360px. */}
-      <nav className="label flex items-center gap-0.5 md:gap-1.5">
+      <nav className="label flex items-center gap-1.5">
         {LINKS.map((link) => {
           const active = link.active(pathname);
           return (
@@ -36,7 +34,7 @@ export function SiteHeader() {
               href={link.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'press px-2 py-3 underline-offset-[6px] decoration-signal decoration-[3px] md:px-2.5',
+                'press px-2.5 py-3 underline-offset-[6px] decoration-signal decoration-[3px]',
                 active ? 'underline' : 'hover:underline'
               )}
             >

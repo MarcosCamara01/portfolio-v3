@@ -58,7 +58,7 @@ export function ArticleHeader({ posts }: { posts: Post[] }) {
         <span>
           By{' '}
           <Link
-            href="/about"
+            href="/"
             rel="author"
             className="underline decoration-signal decoration-2 underline-offset-4 hover:text-signal"
           >

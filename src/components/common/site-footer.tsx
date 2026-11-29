@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { GITHUB_URL, LINKEDIN_URL, X_URL } from '@/lib/site';
 
 const PAGES = [
-  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
   { label: 'Privacy', href: '/privacy' },
 ];

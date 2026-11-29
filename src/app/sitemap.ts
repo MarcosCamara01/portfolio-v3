@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL, lastModified: latest },
     { url: `${SITE_URL}/blog`, lastModified: latest },
-    { url: `${SITE_URL}/about`, lastModified: latest },
     { url: `${SITE_URL}/contact`, lastModified: latest },
     ...posts.map((post) => ({
       url: `${SITE_URL}${postHref(post)}`,

@@ -26,9 +26,6 @@ export function Hero() {
             <span>Contact</span>
             <ArrowRight className="btn-arrow" />
           </Link>
-          <Link href="/about" className="btn-line press inline-flex items-center gap-2 px-3 py-3.5">
-            <span>About</span>
-          </Link>
         </div>
       </div>
     </section>

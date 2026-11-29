@@ -86,7 +86,7 @@ export default function ContactPage() {
         </div>
 
         <P className="mt-16 text-sub">
-          More <A href="/about">about me</A>, or read the <A href="/blog">blog</A>.
+          Back to the <A href="/">home page</A>, or read the <A href="/blog">blog</A>.
         </P>
       </div>
     </section>

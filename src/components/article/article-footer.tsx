@@ -34,7 +34,7 @@ export function ArticleFooter({ posts }: { posts: Post[] }) {
           <div className="flex flex-col gap-2">
             <span className="label">Written by</span>
             <Link
-              href="/about"
+              href="/"
               rel="author"
               className="display press text-[32px] leading-none hover:text-signal md:text-[40px]"
             >
@@ -47,8 +47,7 @@ export function ArticleFooter({ posts }: { posts: Post[] }) {
           end, from the legal AI chat to payments. I also maintain an open-source Next.js
           storefront, and here I check AI launches against their docs and benchmarks. If something
           in this post is wrong or out of date, tell me on <A href={X_URL}>X</A> and I&apos;ll fix
-          it. More <A href="/about">about me</A>, or other ways to{' '}
-          <A href="/contact">get in touch</A>.
+          it, or see other ways to <A href="/contact">get in touch</A>.
         </p>
       </div>
 
