@@ -55,6 +55,9 @@ export const metadata: Metadata = {
     creator: X_HANDLE,
   },
   metadataBase: new URL(SITE_URL),
+  verification: {
+    google: 'JP9dF6AuflPED47o1vOkuqAl3QCSugCzAxL275iwcSQ',
+  },
 };
 
 export const viewport: Viewport = {
