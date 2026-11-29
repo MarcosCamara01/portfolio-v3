@@ -1,7 +1,13 @@
 import Link from 'next/link';
 import { GITHUB_URL, LINKEDIN_URL, X_URL } from '@/lib/site';
 
-const LINKS = [
+const PAGES = [
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Privacy', href: '/privacy' },
+];
+
+const SOCIAL = [
   { label: 'GitHub', href: GITHUB_URL },
   { label: 'LinkedIn', href: LINKEDIN_URL },
   { label: 'X', href: X_URL },
@@ -15,11 +21,14 @@ export function SiteFooter() {
   return (
     <footer className="label mt-20 flex flex-col-reverse gap-1.5 pb-10 pt-5 md:mt-[104px] md:flex-row md:items-center md:justify-between md:pb-12">
       <span className="text-sub">© {new Date().getFullYear()} Marcos Cámara</span>
-      <nav className="flex gap-[18px]">
-        <Link href="/privacy" className={LINK}>
-          Privacy
-        </Link>
-        {LINKS.map((link) => (
+      {/* Wraps on narrow phones instead of overflowing. */}
+      <nav className="flex flex-wrap gap-x-[18px] gap-y-1">
+        {PAGES.map((page) => (
+          <Link key={page.href} href={page.href} className={LINK}>
+            {page.label}
+          </Link>
+        ))}
+        {SOCIAL.map((link) => (
           <a
             key={link.label}
             href={link.href}

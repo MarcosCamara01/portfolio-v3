@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://www.marcoscamara.com';
+export const SITE_URL = 'https://marcoscamara.com';
 export const SITE_NAME = "Marcos Cámara's blog";
 
 export const GITHUB_URL = 'https://github.com/MarcosCamara01';

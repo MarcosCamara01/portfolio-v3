@@ -55,7 +55,20 @@ export function ArticleHeader({ posts }: { posts: Post[] }) {
 
       {/* Each separator travels with the item after it, so a wrap never strands a "·". */}
       <p className="label flex flex-wrap gap-x-2 gap-y-1 pt-2">
-        <span>{formatFull(post.date)}</span>
+        <span>
+          By{' '}
+          <Link
+            href="/about"
+            rel="author"
+            className="underline decoration-signal decoration-2 underline-offset-4 hover:text-signal"
+          >
+            Marcos Cámara
+          </Link>
+        </span>
+        <span className="flex gap-2">
+          <span aria-hidden>·</span>
+          <span>{formatFull(post.date)}</span>
+        </span>
         <span className="flex gap-2">
           <span aria-hidden>·</span>
           <span>{post.minutes} min read</span>

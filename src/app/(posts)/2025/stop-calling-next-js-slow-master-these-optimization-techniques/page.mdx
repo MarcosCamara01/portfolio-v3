@@ -1,24 +1,24 @@
 export const metadata = {
-  title: 'Next.js Optimization: Caching, Suspense & ISR',
+  title: 'Next.js 16 Performance: Caching & Bundles',
   description:
-    'Next.js often feels slow because the app skips what the framework already ships: hybrid rendering, caching, Suspense and parallel data fetching.',
+    'Practical Next.js 16 performance guide covering hybrid rendering, "use cache", Suspense, parallel fetching, images, fonts, and bundle size.',
 };
 
 export const date = 'April 21, 2025';
 export const updated = 'November 29, 2026';
 export const tag = 'Next.js';
 
-In recent months, there has been growing discussion about Next.js and its reputation for being slow, especially during initial page loads or when using server components. This perception is often the result of not fully understanding or utilizing Next.js’s optimization features and rendering strategies, rather than a true limitation of the framework.
+Next.js has a reputation for being slow, especially on the first page load or once server components enter the picture. Most of the time that is not a limit of the framework. It is an app that skips the optimizations Next.js already ships, or picks the wrong rendering strategy for a route.
 
-Next.js actually offers powerful tools for performance, such as hybrid rendering (SSG, SSR, ISR), advanced caching, parallel data fetching, Suspense for smoother UX, and automatic image optimization. When used correctly, these features enable Next.js apps to be fast and highly responsive. In this article, I’ll explain why the “Next.js is slow” narrative exists and share practical ways to unlock the real speed of your Next.js applications. If you are after the lower-level wins first, start with my [Next.js bundle size and font optimization checklist](/2024/get-the-best-performance-on-nextjs-app).
+Next.js 16 gives you the tools to make an app fast: hybrid rendering (SSG, SSR and ISR), the `'use cache'` directive, Suspense and streaming, parallel data fetching, automatic image and font optimization, and the means to keep the client bundle small. This guide goes through each of them with code you can copy, and ends with the numbers I measured after applying them to this site.
 
 ## 1. Hybrid Rendering in Next.js: Mixing SSG, SSR, and ISR for Ultimate Flexibility [#hybrid-rendering-nextjs]
 
-Next.js makes it easy to combine different rendering strategies in the same project. This flexibility helps you get the best performance and user experience for each type of content in your app.
+Next.js lets you combine rendering strategies in the same project, so each route gets the one that fits its content.
 
 ### Static Site Generation (SSG)
 
-Best for: Pages with content that rarely changes (e.g., About, Contact).
+Best for: pages whose content rarely changes (About, Contact).
 
 ```
 // app/about/page.tsx
@@ -32,23 +32,25 @@ export default function About() {
 }
 ```
 
-How it works: The HTML for this page is generated at build time and served quickly from a CDN. Great for SEO and speed.
+How it works: the HTML is generated at build time and served straight from a CDN. It is the fastest option and the best one for SEO.
 
 ### Incremental Static Regeneration (ISR)
 
-Best for: Pages that update every so often (e.g., blog posts, product pages).
+Best for: pages that change every so often (blog posts, product pages).
 
 ```
 // app/blog/[slug]/page.tsx
-export const revalidate = 3600; // Regenerate every hour
+export const revalidate = 3600; // Regenerate at most once an hour
 
-async function getPost(slug) {
+async function getPost(slug: string) {
   const res = await fetch(`https://api.example.com/posts/${slug}`);
   return res.json();
 }
 
-export default async function BlogPost({ params }) {
-  const post = await getPost(params.slug);
+export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+  // In Next.js 16, params is a Promise and must be awaited
+  const { slug } = await params;
+  const post = await getPost(slug);
 
   return (
     <article>
@@ -59,19 +61,19 @@ export default async function BlogPost({ params }) {
 }
 ```
 
-How it works: The page is generated at build time, but Next.js will automatically update it in the background every hour. Users always see a fast page, and the content stays fresh.
+How it works: the page is generated at build time, and Next.js regenerates it in the background once it is older than an hour. Visitors always get a fast static page, and the content stays fresh.
 
 ### Server-Side Rendering (SSR)
 
-Best for: Pages with personalized or real-time data (e.g., user dashboards).
+Best for: pages with personalized or real-time data (user dashboards).
 
 ```
 // app/dashboard/page.tsx
-export const dynamic = 'force-dynamic'; // Forces SSR
+export const dynamic = 'force-dynamic'; // Render on every request
 
 async function getUserData() {
   const res = await fetch('https://api.example.com/user/dashboard', {
-    cache: 'no-store' // Always get fresh data
+    cache: 'no-store', // Always get fresh data
   });
   return res.json();
 }
@@ -88,136 +90,185 @@ export default async function Dashboard() {
 }
 ```
 
-How it works: The page is generated on the server every time a user visits, so the data is always up to date.
+How it works: the page is rendered on the server for every visit, so the data is always current.
 
-You can use different strategies for different routes:
+Pick a strategy per route:
 
-- Use SSG for static pages (About, Contact)
-- Use ISR for pages that update regularly (Blog, Products)
-- Use SSR for pages that need real-time or user-specific data (Dashboard)
+- SSG for static pages (About, Contact)
+- ISR for pages that update regularly (Blog, Products)
+- SSR for pages that need real-time or user-specific data (Dashboard)
 
 ![Rendering strategies: when to use SSG, ISR and SSR](/images/stop-calling-next-js-slow/rendering-strategies-flowchart.webp)
 
-## 2. unstable_cache in Action: Smarter, Faster Data Fetching [#unstable-cache-action]
+If you turn on Cache Components (`cacheComponents: true` in `next.config`), these route-level exports give way to a finer model: everything is dynamic by default, you mark what can be cached with `'use cache'`, and Next.js prerenders a static shell around the parts that must run per request. The next section covers that directive.
 
-unstable_cache allows you to cache the result of expensive operations (like database queries) and reuse them across requests, boosting performance.
+## 2. Caching in Next.js 16: "use cache", cacheLife, and cacheTag [#unstable-cache-action]
 
-unstable_cache receives three parameters:
-
-```
-const cachedFn = unstable_cache(fetchData, keyParts, options)
-```
-
-- **fetchData**: An async function returning the data to cache.
-- **keyParts**: An array that uniquely identifies the cache entry (especially useful when using external variables).
-- **options**: Advanced config: tags: for selective invalidation, revalidate: time in seconds for automatic revalidation.
-
-Example:
+Caching the result of expensive work, such as a database query or a slow API call, and reusing it across requests is one of the biggest performance wins available. In Next.js 16 the tool for it is the `'use cache'` directive, enabled with Cache Components:
 
 ```
+// next.config.ts
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+};
+
+export default nextConfig;
+```
+
+Add `'use cache'` at the top of an async function, and its return value is cached. The arguments, plus any values the function captures from outer scopes, become the cache key automatically.
+
+```
+// app/lib/products.ts
+import { cacheLife, cacheTag } from 'next/cache';
+
+export async function getProduct(id: string) {
+  'use cache';
+  cacheLife('hours'); // Revalidate about once an hour
+  cacheTag('products', `product-${id}`); // Labels for on-demand invalidation
+
+  return db.products.findUnique({ where: { id } });
+}
+```
+
+- **`cacheLife`** sets how long an entry lives. Next.js ships profiles such as `'minutes'`, `'hours'`, `'days'`, `'weeks'` and `'max'`, or you can pass your own `{ stale, revalidate, expire }` values. Pair every `'use cache'` with one, or the `default` profile applies.
+- **`cacheTag`** labels the entry so you can invalidate it on demand.
+
+The directive also works on whole components and pages. Put it at the top of the component body and the rendered output is cached:
+
+```
+// app/products/page.tsx
+import { cacheLife } from 'next/cache';
+
+export default async function ProductsPage() {
+  'use cache';
+  cacheLife('days');
+
+  const products = await db.products.findMany();
+  return <ProductGrid products={products} />;
+}
+```
+
+### Revalidation Strategies
+
+Time-based: the `cacheLife` profile decides when an entry goes stale.
+
+```
+cacheLife('minutes'); // Short-lived data
+cacheLife({ stale: 60, revalidate: 300, expire: 3600 }); // Custom values, in seconds
+```
+
+On demand with `revalidateTag`. In Next.js 16 it takes a second argument, a `cacheLife` profile, and serves stale content while the fresh version is generated in the background:
+
+```
+import { revalidateTag } from 'next/cache';
+
+revalidateTag('products', 'max'); // Stale-while-revalidate for every 'products' entry
+```
+
+Read-your-own-writes with `updateTag`, which expires the entry immediately so the user who made a change sees it on the next render. It only works inside Server Actions:
+
+```
+'use server';
+
+import { updateTag } from 'next/cache';
+
+export async function updateProduct(id: string, data: ProductInput) {
+  await db.products.update({ where: { id }, data });
+  updateTag(`product-${id}`);
+}
+```
+
+Path-based, when you would rather invalidate a route than a tag:
+
+```
+import { revalidatePath } from 'next/cache';
+
+revalidatePath('/products/[id]', 'page');
+```
+
+### Usage in Server Components
+
+```
+// app/products/[id]/page.tsx
+import { getProduct } from '@/app/lib/products';
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(id);
+  return <h1>{product.name}</h1>;
+}
+```
+
+### Upgrading from unstable_cache
+
+If you are coming from Next.js 15, `unstable_cache` still works in Next.js 16 and you can migrate it whenever you want. The mapping is direct: the wrapped function becomes a function with `'use cache'`, the key-parts array disappears because arguments form the key, `revalidate` becomes `cacheLife`, and `tags` becomes `cacheTag`.
+
+```
+// Before (Next.js 15)
 import { unstable_cache } from 'next/cache';
 
-const getProduct = unstable_cache(
+export const getProduct = unstable_cache(
   async (id: string) => db.products.findUnique({ where: { id } }),
   ['product-details'],
   { tags: ['products'], revalidate: 3600 }
 );
 ```
 
-### Revalidation Strategies
-
-Time-based (TTL):
-
 ```
-{ revalidate: 60 } // Revalidates every minute
-```
+// After (Next.js 16)
+import { cacheLife, cacheTag } from 'next/cache';
 
-Manual invalidation with revalidateTag:
-
-```
-import { revalidateTag } from 'next/cache';
-revalidateTag('products'); // Invalidates all caches with the 'products' tag
-```
-
-Path-based invalidation:
-
-```
-revalidatePath('/products/[id]');
-```
-
-### Caching with Dynamic Variables
-
-```
-const getUserData = unstable_cache(
-  async (userId) => {
-    const session = await auth();
-    return db.users.find({ userId, org: session.org });
-  },
-  [userId, 'user-profile'], // Include variables in the cache key
-  { tags: [`user-${userId}`] }
-);
-```
-
-### Usage in Server Components
-
-```
-export default async function Profile({ params }) {
-  const user = await getCachedUser(params.id);
-  return <div>{user.name}</div>;
+export async function getProduct(id: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('products');
+  return db.products.findUnique({ where: { id } });
 }
 ```
 
-### Full Example with Invalidation
+One difference to keep in mind: request-time APIs such as `cookies()` and `headers()` cannot be called inside a `'use cache'` scope. Read them outside and pass the values you need, such as a user or organization id, in as arguments. They then become part of the cache key, the same way variables did in the `unstable_cache` key array.
+
+## 3. Instant Feedback, Smoother UX: The Power of Suspense in Next.js 16 [#power-of-suspense-nextjs-15]
+
+### What is Suspense?
+
+Suspense is a React feature that shows a fallback UI while a part of the tree waits for data or code. In Next.js 16 with React 19 it is built into server rendering: the server streams the HTML that is ready, sends each fallback in its place, and swaps in the real content as each boundary resolves.
+
+In short:
+
+- You wrap a component that loads data in `<Suspense>`.
+- While it loads, users see the fallback (a skeleton, for example).
+- When the data arrives, the real component streams in.
+
+Why use it:
+
+- Cleaner code: no manual loading-state variables.
+- Better perceived speed: users see content as soon as each part is ready, not after the slowest query.
+- Less blocking: the page does not wait for every fetch before sending the first byte.
+
+### Avoid full-page loaders: use loading.js
+
+A full-screen spinner at the start is one of the worst things for perceived performance: the user sees nothing useful until everything has loaded. Render on the server so the first paint already shows real content, and keep loading states local to the parts that are still waiting.
+
+For a whole route segment, Next.js has a file convention for this. Add a `loading.js` (or `loading.tsx`) next to a `page.tsx` and Next.js wraps the page in a Suspense boundary with that file as the fallback. The [instant loading state](https://nextjs.org/docs/app/api-reference/file-conventions/loading) shows up immediately on navigation, and the content is swapped in once it has rendered.
 
 ```
-// app/api/products/route.ts
-import { unstable_cache, revalidateTag } from 'next/cache';
-
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const productId = searchParams.get('id');
-
-  const product = await unstable_cache(
-    () => db.products.findUnique({ where: { id: productId } }),
-    ['product', productId],
-    { tags: [`product-${productId}`] }
-  )();
-
-  return Response.json(product);
-}
-
-export async function POST(request: Request) {
-  const data = await request.json();
-  await db.products.update({ where: { id: data.id }, data });
-  revalidateTag(`product-${data.id}`);
-  return Response.json({ success: true });
+// app/dashboard/loading.tsx
+export default function Loading() {
+  return <DashboardSkeleton />;
 }
 ```
 
-## 3. Instant Feedback, Smoother UX: The Power of Suspense in Next.js 15 [#power-of-suspense-nextjs-15]
+![loading.js overview](/images/get-the-best-performance-on-nextjs-app/QhxJsVosZAJmCknJPA.jpg)
 
-### What is Suspense in Next.js 15?
-
-Suspense is a React feature that lets you show a loading indicator (a "fallback") while waiting for data or code to load. In Next.js 15, Suspense is deeply integrated with the framework's server components, making it much easier to handle loading states and improve user experience.
-
-In simple terms:
-
-- You wrap a component that needs to load data with `<Suspense>`.
-- While the data is loading, users see a fallback UI (like a skeleton).
-- When the data is ready, the real component appears.
-
-Why use Suspense in Next.js 15?
-
-- Cleaner code: No need for manual loading state variables.
-- Better user experience: Users see content as soon as it's ready, not after everything loads.
-- Performance: Next.js 15 streams HTML and hydrates only the interactive parts, making pages faster.
+For smaller sections, wrap only the slow component in `<Suspense>`, as in the example below.
 
 ### Example: ShopPage and ProductList with Suspense
 
-Here's a practical example showing how Suspense works in a Next.js 15 shop page:
-
 ```
-// app/shop/page.js (Server Component)
+// app/shop/page.tsx (Server Component)
 import { Suspense } from 'react';
 import ProductList from './ProductList';
 
@@ -235,15 +286,17 @@ export default function ShopPage() {
 ```
 
 ```
-// app/shop/ProductList.js (Server Component)
-async function ProductList() {
+// app/shop/ProductList.tsx (Server Component)
+import { Suspense } from 'react';
+import { AddToCartButton } from './AddToCartButton';
+
+export default async function ProductList() {
   // Server-side data fetching
-  const products = await fetch('https://api.example.com/products')
-    .then(res => res.json());
+  const products = await fetch('https://api.example.com/products').then((res) => res.json());
 
   return (
     <div className="product-grid">
-      {products.map(product => (
+      {products.map((product) => (
         <Product key={product.id} product={product} />
       ))}
     </div>
@@ -267,12 +320,12 @@ function Product({ product }) {
 ```
 
 ```
-// app/shop/AddToCartButton.js (Client Component)
+// app/shop/AddToCartButton.tsx (Client Component)
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
 
-async function addToCart(productId) {
+async function addToCart(productId: string) {
   const res = await fetch('/api/cart', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -282,7 +335,7 @@ async function addToCart(productId) {
   return res.json();
 }
 
-export function AddToCartButton({ productId }) {
+export function AddToCartButton({ productId }: { productId: string }) {
   const mutation = useMutation({
     mutationFn: () => addToCart(productId),
   });
@@ -301,28 +354,29 @@ export function AddToCartButton({ productId }) {
 
 ### How does this work?
 
-1. ShopPage serves as the main page and uses `<Suspense>` to wrap the product list. While the product data is loading, users see "Loading products...".
-2. ProductList fetches product data on the server and renders product cards. Each card displays product info and an interactive "Add to Cart" button.
-3. AddToCartButton is a client component (marked with 'use client') that handles the interactive logic. It's wrapped in its own `<Suspense>`, so each button hydrates independently.
+1. `ShopPage` is the route and wraps the product list in `<Suspense>`. While the products load, users see "Loading products...".
+2. `ProductList` fetches the products on the server and renders a card for each. Each card shows the product and an interactive "Add to Cart" button.
+3. `AddToCartButton` is a client component (marked with `'use client'`) that handles the interaction. Its own `<Suspense>` boundary lets React hydrate each button independently.
 
 ### Benefits
 
-- 🚀 Most of the page is server-rendered (great for SEO and performance)
-- 📦 Only the interactive button is hydrated on the client (smaller JS bundle)
-- ⚡ Users see product info immediately, with buttons becoming interactive shortly after
-- 🔄 Automatic loading states without manual conditionals
+- Most of the page is server-rendered, which is good for SEO and first paint.
+- Only the button ships JavaScript to the client, so the bundle stays small.
+- Users see product information immediately, and the buttons become interactive shortly after.
+- Loading states come from the boundaries, not from manual conditionals.
 
 ## 4. Advanced Image Optimization Techniques [#advanced-image-optimization]
 
-Next.js 15's Image component offers advanced features for optimizing images automatically, improving user experience, and ensuring responsive, high-performance visuals in modern web apps.
+The `next/image` component optimizes images automatically: it resizes them, serves modern formats and avoids layout shift.
 
-Key Features:
+Key features:
 
-- **Responsive Sizing**: Use the sizes property to control how images scale across devices. Next.js generates multiple resolutions and serves the best one for each device.
-- **Priority & Lazy Loading**: The priority property ensures critical images load immediately for better Largest Contentful Paint (LCP), while others are lazy-loaded by default.
-- **Blurred Placeholders**: With `placeholder="blur"` and `blurDataURL`, users see a smooth, low-res preview while the full image loads.
-- **Automatic Format Conversion**: Next.js serves modern formats (WebP/AVIF) if supported, falling back to JPEG/PNG, and allows custom quality settings.
-- **Remote Image Support**: Images from external domains can be optimized by configuring allowed domains in next.config.js.
+- **Responsive sizing**: Next.js generates several widths of each image. The `sizes` property tells the browser how wide the image will render at each breakpoint, so it downloads the smallest file that still looks sharp. Without `sizes`, a responsive image falls back to the larger candidates.
+- **Automatic format conversion**: Next.js serves WebP or AVIF when the browser supports them, and falls back to JPEG or PNG when it does not. You do not convert anything by hand.
+- **Visual stability**: `width` and `height` (or a static import) reserve the space up front, so the image never causes layout shift.
+- **Lazy loading by default**: images load as they approach the viewport. For the one image that is your Largest Contentful Paint (LCP) element, use `preload` (which replaces the `priority` prop deprecated in Next.js 16), `loading="eager"` or `fetchPriority="high"`.
+- **Blurred placeholders**: with `placeholder="blur"` and `blurDataURL`, users see a low-resolution preview while the full image loads.
+- **Remote images**: images from other hosts are optimized once you list them in `images.remotePatterns`. List exact paths rather than whole hosts, because every matching URL can be sent through your optimizer.
 
 ### Example: Advanced Responsive Image Gallery
 
@@ -341,7 +395,7 @@ export default function ProductGallery({ images }) {
           placeholder="blur"
           blurDataURL={image.blurDataUrl}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          priority={image.isPrimary}
+          preload={image.isPrimary}
           quality={image.isPrimary ? 85 : 75}
           alt={image.alt}
         />
@@ -351,52 +405,57 @@ export default function ProductGallery({ images }) {
 }
 ```
 
+In Next.js 16 every `quality` you use must be listed in `images.qualities` in `next.config` (the default allows only `75`), otherwise it is coerced to the closest allowed value:
+
+```
+// next.config.ts
+const nextConfig = {
+  images: {
+    qualities: [75, 85],
+  },
+};
+```
+
 ### What does this implementation achieve?
 
-- Responsive images that adapt to any device and resolution.
-- Priority loading for the main image, improving perceived speed and LCP.
-- Blurred placeholders for a smooth visual experience while images load.
-- Automatic conversion to modern formats like WebP or AVIF when possible.
-- Custom quality settings based on image importance.
+- Images sized to the slot they render in, on any device and resolution.
+- The primary image preloaded, which improves LCP.
+- Blurred placeholders while images load.
+- WebP or AVIF delivered automatically wherever the browser supports them.
+- Higher quality only where it matters.
 
 ## 5. Optimizing Data Fetching in Next.js with SWRConfig and Suspense [#swrconfig-suspense-optimization]
 
-SWR (Stale-While-Revalidate) is a powerful React hook for data fetching that significantly improves user experience by serving cached data first while revalidating in the background. When combined with React Suspense, it creates an elegant solution for handling loading states in modern web applications.
+SWR (stale-while-revalidate) is a React data-fetching hook that serves cached data first and revalidates it in the background. Combined with Suspense and server-side prefetching, it lets client components start with data instead of a spinner.
 
 ### Implementation Example with SWRConfig
 
-Let's look at a detailed implementation of SWRConfig in a Next.js 15 application:
-
 ```
 // app/layout.tsx
-import type React from "react";
-import "./globals.css";
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { SWRConfig } from "swr";
-import { getDashboardData } from "./data";
+import type React from 'react';
+import './globals.css';
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import { SWRConfig } from 'swr';
+import { getDashboardData } from './data';
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: "SaaS Dashboard",
-  description: "SaaS Dashboard UI",
+  title: 'SaaS Dashboard',
+  description: 'SaaS Dashboard UI',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={inter.className}>
         <SWRConfig
           value={{
             fallback: {
-              // We do NOT await this function here
-              // Only components that read this data will suspend
-              "/api/dashboard": getDashboardData(),
+              // We do NOT await this function here.
+              // Only components that read this data will suspend.
+              '/api/dashboard': getDashboardData(),
             },
             suspense: true,
           }}
@@ -409,20 +468,19 @@ export default function RootLayout({
 }
 ```
 
-This example sets up a global SWRConfig wrapper that:
+This sets up a global `SWRConfig` that:
 
-1. Provides a fallback data source for /api/dashboard
-2. Enables Suspense mode for all SWR hooks
-3. Delegates the actual data fetching to a function called getDashboardData
+1. Provides fallback data for `/api/dashboard`
+2. Enables Suspense mode for every SWR hook
+3. Starts the request on the server with `getDashboardData`, without blocking the layout
 
 ### The Data Fetching Function
 
 ```
 // app/data.ts
 export async function getDashboardData() {
-  // Fetch data from your API endpoint
   const response = await fetch('https://api.example.com/dashboard', {
-    // In Next.js 15, this prevents caching at the fetch level
+    // fetch is not cached by default since Next.js 15; this makes it explicit
     cache: 'no-store',
   });
 
@@ -476,8 +534,8 @@ interface DashboardData {
 }
 
 export default function DashboardContent() {
-  // The hook will use the fallback data from SWRConfig initially
-  // and will revalidate in the background
+  // Starts from the fallback data in SWRConfig
+  // and revalidates in the background
   const { data } = useSWR<DashboardData>('/api/dashboard');
 
   return (
@@ -515,18 +573,16 @@ export default function DashboardContent() {
 
 ### Key Benefits of This Implementation
 
-This implementation offers several advantages:
-
-1. **Instant Initial Load**: Users see content immediately from the fallback data
-2. **Graceful Loading States**: Components using the data can leverage Suspense for loading states
-3. **Background Revalidation**: SWR refreshes data in the background without disrupting the user experience
-4. **Error Handling**: SWR provides built-in error handling
-5. **Type Safety**: TypeScript interfaces ensure data consistency
-6. **Clear Separation of Concerns**: Each component has a specific responsibility
+1. **Fast initial load**: the request starts on the server, before the client component mounts
+2. **Graceful loading states**: components that read the data suspend into their nearest boundary
+3. **Background revalidation**: SWR refreshes the data without disrupting the user
+4. **Error handling**: SWR has it built in
+5. **Type safety**: the TypeScript interface keeps the data shape consistent
+6. **Separation of concerns**: each component has one job
 
 ### Handling Data Mutations
 
-For user interactions that update data, you can use SWR's mutate function:
+For interactions that change data, use SWR's `mutate`:
 
 ```
 'use client';
@@ -537,14 +593,11 @@ export default function ActionButton() {
   const { mutate } = useSWR('/api/dashboard');
 
   const handleRefresh = async () => {
-    await mutate(); // This will trigger a revalidation
+    await mutate(); // Triggers a revalidation
   };
 
   return (
-    <button
-      onClick={handleRefresh}
-      className="px-4 py-2 bg-blue-500 text-white rounded"
-    >
+    <button onClick={handleRefresh} className="px-4 py-2 bg-blue-500 text-white">
       Refresh Data
     </button>
   );
@@ -553,30 +606,32 @@ export default function ActionButton() {
 
 ## 6. Parallel Data Fetching: Maximizing Efficiency in Next.js Applications [#parallel-data-fetching]
 
-While Next.js doesn't provide a dedicated API for parallel data fetching, its integration with native JavaScript patterns unlocks significant performance gains. This approach combines standard language features with Next.js-specific caching controls to optimize data loading.
+Next.js does not need a dedicated API for parallel data fetching: plain JavaScript does the job, and Next.js adds per-request caching on top.
 
 ### The Power of Promise.all + Next.js Caching
 
-This implementation pattern leverages JavaScript's Promise.all alongside Next.js's enhanced fetch options:
-
 ```
 // Product page with parallel data fetching and caching strategies
-export default async function ProductPage({ params }) {
+import { Suspense } from 'react';
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
   const [product, recommendations, reviews] = await Promise.all([
     // Core product data - frequent revalidation
-    fetch(`https://api.store.com/products/${params.id}`, {
-      next: { revalidate: 60 } // Refresh every minute
-    }).then(r => r.json()),
+    fetch(`https://api.store.com/products/${id}`, {
+      next: { revalidate: 60 }, // Refresh every minute
+    }).then((r) => r.json()),
 
-    // Recommendations - stale-while-revalidate
-    fetch(`https://api.store.com/recommendations?for=${params.id}`, {
-      next: { revalidate: 3600 } // Refresh hourly
-    }).then(r => r.json()),
+    // Recommendations - change slowly
+    fetch(`https://api.store.com/recommendations?for=${id}`, {
+      next: { revalidate: 3600 }, // Refresh hourly
+    }).then((r) => r.json()),
 
     // Reviews - always fresh
-    fetch(`https://api.store.com/reviews?product=${params.id}`, {
-      cache: 'no-store' // Bypass caching
-    }).then(r => r.json())
+    fetch(`https://api.store.com/reviews?product=${id}`, {
+      cache: 'no-store', // Bypass caching
+    }).then((r) => r.json()),
   ]);
 
   return (
@@ -593,14 +648,200 @@ export default async function ProductPage({ params }) {
 }
 ```
 
+With Cache Components enabled, move each of these reads into a `'use cache'` function with its own `cacheLife`, as in section 2, and keep the uncached reviews call behind its Suspense boundary.
+
 ### How It Works
 
-All three fetch requests: product details, recommendations, and reviews are launched at the same time using Promise.all. This means the total page load time is determined only by the slowest request, instead of adding up the time for each one. By starting all requests together, you avoid the "waterfall" effect where each fetch waits for the previous one to finish, which can significantly slow down the page.
+The three requests (product, recommendations and reviews) start at the same time through `Promise.all`. Total load time is set by the slowest request instead of the sum of all three. Starting them together avoids the waterfall where each fetch waits for the previous one to finish.
+
+To go further, do not await the slow, non-critical reads in the page at all. Pass their promises down to components inside `<Suspense>` and let React 19's `use()` unwrap them there, so the product details render without waiting for reviews.
 
 ### Performance Impact
 
-By fetching all data in parallel, the page avoids long cumulative load times. For example, if each API call takes about 200ms, loading them one after another would take around 600ms. With parallel fetching, the whole process only takes as long as the slowest call, about 200ms in this case. Caching recommendations for longer also reduces the number of API calls by up to 70–80%, saving server resources and improving repeat visit speed. Meanwhile, reviews always show the most up-to-date content, which is great for user trust and engagement.
+If each call takes about 200ms, running them one after another takes about 600ms. In parallel, the page waits only for the slowest call, about 200ms. Caching recommendations for longer also cuts how often that endpoint is hit, which saves server resources and speeds up repeat visits, while reviews always show the latest content.
 
 ### Why This Pattern Matters
 
-This pattern uses standard JavaScript features like Promise.all, so it's compatible with any framework. However, Next.js enhances the experience by providing fine-grained cache control and features like automatic request deduplication and incremental static regeneration, which keep cached data fresh in the background. In real-world scenarios, this approach has led to lower bounce rates and noticeably faster load times for e-commerce and content-heavy sites.
+`Promise.all` is standard JavaScript, so the idea works anywhere. Next.js adds fine-grained cache control per request and automatic deduplication of identical requests within a render.
+
+Parallel fetching keeps the request path short, but some work should not be on it at all: sending emails, calling slow AI models, retrying payments or waiting on webhooks. That work belongs in [Next.js durable background workflows](/2025/use-workflow-nextjs-what-it-is-how-it-works-why-you-need-it), so the HTTP response returns immediately and the slow part runs and retries on its own.
+
+## 7. Fonts, Third-Party Scripts, and Embeds [#fonts-and-scripts]
+
+### Self-host fonts with next/font
+
+`next/font` optimizes fonts, including custom ones, and removes external network requests for better privacy and performance. It self-hosts every font file automatically and uses the CSS `size-adjust` property to size the fallback font, so web fonts load with zero layout shift.
+
+<YouTube videoId="L8_98i_bMMA" title="Next.js Font Optimization with next/font" />
+
+It also works with every Google Font. The CSS and font files are downloaded at build time and served with the rest of your static assets, so the browser never sends a request to Google.
+
+```
+// app/layout.tsx
+import { Inter } from 'next/font/google';
+
+// A variable font does not need a weight
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={inter.className}>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+### Load third-party scripts with next/script
+
+To load a third-party script on every route, add it to the root layout with `next/script`:
+
+```
+// app/layout.tsx
+import Script from 'next/script';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <Script src="https://example.com/script.js" strategy="lazyOnload" />
+      </body>
+    </html>
+  );
+}
+```
+
+Next.js loads the script only once, even as the user navigates between pages. The `strategy` prop decides when: `afterInteractive` (the default) runs it after hydration, and `lazyOnload` waits until the browser is idle, which is the right choice for analytics, chat widgets and anything else the first paint does not need.
+
+### Replace heavy embeds with click-to-load facades
+
+A raw embed, such as a YouTube player in an `iframe`, downloads its scripts, styles and cookies on page load whether or not anyone presses play. A facade avoids that: render a thumbnail and a play button, and load the real player only when the user clicks. The video above works this way. It is a poster image and a button, and the `youtube-nocookie.com` player is created only on click.
+
+```
+'use client';
+
+import { useState } from 'react';
+
+export function YouTube({ videoId, title }: { videoId: string; title: string }) {
+  const [playing, setPlaying] = useState(false);
+
+  if (playing) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+        title={title}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+      />
+    );
+  }
+
+  return (
+    <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`}>
+      <img src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" loading="lazy" />
+    </button>
+  );
+}
+```
+
+The same pattern works for maps, chat widgets and social embeds: show something static first and load the heavy part on intent.
+
+## 8. Shrinking the Client Bundle and Measuring Real Gains [#bundle-size-and-coverage]
+
+### Find unused JavaScript and CSS with Coverage
+
+The Coverage tab in Chrome DevTools (open the command menu and run "Show Coverage") shows what percentage of each JavaScript and CSS file the page actually used. Click a file to see which lines ran and which did not:
+
+![DevTools tab in Google to see your unused files](/images/get-the-best-performance-on-nextjs-app/5FQYp9DjKGOQ.jpg)
+
+### Lazy load what is not needed immediately
+
+Use `next/dynamic` to keep a client component out of the initial bundle. The component's code is downloaded only when it renders, and the `loading` fallback shows in the meantime:
+
+```
+'use client';
+
+import dynamic from 'next/dynamic';
+
+const Chart = dynamic(() => import('../components/chart'), {
+  loading: () => <p>Loading...</p>,
+});
+
+export default function Report() {
+  return <Chart />;
+}
+```
+
+For a library you only need after an interaction, import it at that moment:
+
+```
+'use client';
+
+import { useState } from 'react';
+
+const names = ['Tim', 'Joe', 'Bel', 'Lee'];
+
+export default function Search() {
+  const [results, setResults] = useState([]);
+
+  return (
+    <div>
+      <input
+        type="text"
+        placeholder="Search"
+        onChange={async (e) => {
+          const { value } = e.currentTarget;
+          // fuse.js is downloaded on the first keystroke, not on page load
+          const Fuse = (await import('fuse.js')).default;
+          const fuse = new Fuse(names);
+
+          setResults(fuse.search(value));
+        }}
+      />
+      <pre>Results: {JSON.stringify(results, null, 2)}</pre>
+    </div>
+  );
+}
+```
+
+Server Components are the bigger lever: a component that never needs interactivity should not be a client component at all, so it ships no JavaScript.
+
+### Prefer CSS over JavaScript
+
+Modern CSS covers a lot of what used to need JavaScript: transitions, scroll snapping, sticky positioning, `:has()`, container queries and View Transitions for page changes. Reach for CSS first because:
+
+- It takes less space than the equivalent JavaScript
+- The browser evaluates it faster
+- It does not block the main thread
+- Animations on `transform` and `opacity` stay smooth even when the page is busy
+
+### Remove unused packages
+
+Dependencies that are still in `package.json` but no longer imported are easy to miss. `depcheck` lists them:
+
+```
+npx depcheck
+```
+
+![depcheck package example](/images/get-the-best-performance-on-nextjs-app/hQZSmOTEQFQ.webp)
+
+### Check the bundle size
+
+`@next/bundle-analyzer` draws your bundles as a treemap: the bigger the cell, the bigger the module. It is the quickest way to spot a dependency that is far heavier than it should be.
+
+```
+npm i -D @next/bundle-analyzer
+```
+
+![next/bundle-analyzer package example](/images/get-the-best-performance-on-nextjs-app/J7pWirYAvc2Q.jpg)
+
+### Real measurements from this site
+
+These are the changes I made to marcoscamara.com, which runs on Next.js 16, and what each one measured:
+
+- **Removing `framer-motion`** in favor of native View Transitions and CSS cut 44 KiB of unused prefetched JavaScript.
+- **Replacing `react-youtube` with a click-to-load `youtube-nocookie.com` facade**, the one in section 7, removed about 978 KiB of third-party payload and raised Lighthouse Best Practices from 96 to 100.
+- **Removing an initial `opacity: 0` on the intro paragraph**, which kept the LCP element invisible until an entrance animation ran, dropped mobile LCP from 2.6s to 0.8s.
+
+None of these needed a new library or a new rendering strategy. Each one was finding something the page loaded or hid that it did not need, and taking it out.

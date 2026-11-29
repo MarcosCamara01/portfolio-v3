@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Post } from '@/lib/posts';
 import { postHref } from '@/lib/post-href';
@@ -21,15 +22,34 @@ export function ArticleFooter({ posts }: { posts: Post[] }) {
 
   return (
     <aside>
-      <div className="mt-16 flex flex-col gap-2.5">
-        <span className="label">Written by</span>
-        <span className="display text-[32px] leading-none md:text-[40px]">
-          Marcos Cámara<span className="text-signal">.</span>
-        </span>
-        <span className="text-[15px] leading-[1.55] text-sub">
-          Full-stack developer at Togga, a workspace for law firms. If something in this post is
-          wrong or out of date, tell me on <A href={X_URL}>X</A> and I&apos;ll fix it.
-        </span>
+      <div className="mt-16 flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <Image
+            src="/images/personal/marcos.webp"
+            width={64}
+            height={64}
+            alt=""
+            className="size-16 shrink-0 object-cover object-top"
+          />
+          <div className="flex flex-col gap-2">
+            <span className="label">Written by</span>
+            <Link
+              href="/about"
+              rel="author"
+              className="display press text-[32px] leading-none hover:text-signal md:text-[40px]"
+            >
+              Marcos Cámara<span className="text-signal">.</span>
+            </Link>
+          </div>
+        </div>
+        <p className="text-[15px] leading-[1.55] text-sub">
+          Full-stack developer at Togga, a workspace for law firms, where I build the product end to
+          end, from the legal AI chat to payments. I also maintain an open-source Next.js
+          storefront, and here I check AI launches against their docs and benchmarks. If something
+          in this post is wrong or out of date, tell me on <A href={X_URL}>X</A> and I&apos;ll fix
+          it. More <A href="/about">about me</A>, or other ways to{' '}
+          <A href="/contact">get in touch</A>.
+        </p>
       </div>
 
       <nav

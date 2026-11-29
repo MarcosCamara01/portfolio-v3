@@ -25,4 +25,15 @@ module.exports = withMDX({
       },
     ];
   },
+  async redirects() {
+    return [
+      // The 2024 checklist was merged into the 2025 guide. `statusCode` instead of
+      // `permanent` because `permanent: true` answers with a 308, not a 301.
+      {
+        source: '/2024/get-the-best-performance-on-nextjs-app',
+        destination: '/2025/stop-calling-next-js-slow-master-these-optimization-techniques',
+        statusCode: 301,
+      },
+    ];
+  },
 });
