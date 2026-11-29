@@ -8,6 +8,8 @@ export function splitNumber(title: string) {
     : { number: null, text: title };
 }
 
+// The `#` is CSS-generated, so the heading's text content stays just the title; the
+// aria-label names the link instead.
 function Anchor({ id }: { id: string }) {
   return (
     <>
@@ -15,10 +17,8 @@ function Anchor({ id }: { id: string }) {
       <a
         href={`#${id}`}
         aria-label="Link to this section"
-        className="invisible absolute -left-7 font-mono font-normal text-sub group-hover/heading:visible"
-      >
-        #
-      </a>
+        className="invisible absolute -left-7 font-mono font-normal text-sub before:content-['#'] group-hover/heading:visible"
+      />
     </>
   );
 }

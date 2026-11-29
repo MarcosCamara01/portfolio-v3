@@ -1,10 +1,11 @@
 export const metadata = {
-  title: 'Vercel eve: agents as services, not conversations',
+  title: 'Vercel eve: Durable AI Agents as Services',
   description:
-    "A technical read of eve, Vercel's framework that treats AI agents as durable, deployable backend apps built from file conventions, typed tools, skills, and real channels.",
+    'Technical breakdown of Vercel eve: building durable, deployable AI agents with file conventions, typed tools, skills, and real channels.',
 };
 
 export const date = 'June 21, 2026';
+export const updated = 'November 29, 2026';
 export const tag = 'AI';
 
 > The problem with many agents is not that they cannot reason. It is that they do not live anywhere reliable.
@@ -13,7 +14,7 @@ An agent that only exists as a prompt, a local script, or a chat demo works for 
 
 That is where [eve](https://vercel.com/eve) fits. Its thesis is blunt: an AI agent is a durable, deployable backend application connected to real channels, not a script or a chat demo. eve is Vercel's open source framework for building exactly that.
 
-This is not an installation guide. It is a technical read of eve based on the official documentation, the open source repo, the Vercel Labs templates, and [Reprokit](https://github.com/MarcosCamara01/reprokit), a side project I built on top of it.
+This is not an installation guide. It is a technical read of eve based on the official documentation, the open source repo, the Vercel Labs templates, and [Reprokit (now Atrium)](https://github.com/MarcosCamara01/atrium), a side project I built on top of it.
 
 ## 1. What eve is [#what-eve-is]
 
@@ -90,7 +91,7 @@ agent/
        └─ deployment on Vercel
 ```
 
-The core is sessions and turns. A session is the durable conversation or task; a turn is a message and the work it triggers. eve runs sessions on top of [Vercel Workflows](https://vercel.com/docs/eve/concepts), persisting progress as an event log. On replay, finished work is reused and work interrupted halfway is re-executed.
+The core is sessions and turns. A session is the durable conversation or task; a turn is a message and the work it triggers. eve runs sessions on top of [Vercel Workflows](https://vercel.com/docs/eve/concepts), persisting progress as an event log. On replay, finished work is reused and work interrupted halfway is re-executed. It is the same replay model behind [Next.js "use workflow" durable functions](/2025/use-workflow-nextjs-what-it-is-how-it-works-why-you-need-it).
 
 That single fact drives the most important rule in eve, and it is worth stating once and clearly: any tool with an external effect — sending an email, charging money, deleting data, opening a PR — must be idempotent or gated behind approval, because replay means it can run again. Designing agents in eve is therefore less about "what should I tell the model?" and more about which parts are instructions, which are actions, which run in the sandbox, which channel starts the work, and which decisions require a person.
 
@@ -136,7 +137,7 @@ So the rule of thumb: reach for eve when the agent already needs durability, cha
 
 ## 6. Reprokit: a project built on eve [#reprokit]
 
-To ground the idea in code, I built [Reprokit](https://github.com/MarcosCamara01/reprokit), a project that turns GitHub issues into verifiable reproductions, reviewed fixes, and PRs opened only after checks pass. Its core commands — `/repro`, `/fix`, `/compare`, `/stop` — live as issue or CLI commands, and the agent uses tools to read issues, prepare an isolated checkout, run external workers, generate reports, run checks, and open PRs.
+To ground the idea in code, I built [Reprokit](https://github.com/MarcosCamara01/atrium) (the repo has since been renamed Atrium), a project that turns GitHub issues into verifiable reproductions, reviewed fixes, and PRs opened only after checks pass. Its core commands — `/repro`, `/fix`, `/compare`, `/stop` — live as issue or CLI commands, and the agent uses tools to read issues, prepare an isolated checkout, run external workers, generate reports, run checks, and open PRs.
 
 I want to be honest about scope: Reprokit adopts eve's file conventions and uses eve as an orchestrator, but it keeps an independent webhook path for the simpler flow. So read it as an experiment in the architecture eve encourages, not as a stress test of the durable runtime.
 
@@ -157,7 +158,7 @@ You do not need a full deployment to try it. Clone the repo, install dependencie
 
 eve's strength shows up late, not on day one. For a small demo it can look like too much: folders, compilation, channels, runtime, auth, sandbox, evaluations. The real question is day thirty, when the agent touches real data, receives messages through more than one entry point, and has to explain why it did something.
 
-A maintainable agent needs boundaries, state, typed tools, repeatable deployment, observability, a security policy, and a way to ask a human for help. eve does not answer all of that for you; it gives those answers a place to live. It is still early to know how the approach ages across teams, stricter security requirements, and version migrations. But the shift it pushes is already useful: from agents as conversations to agents as services — software you can deploy, review, observe, and constrain.
+A maintainable agent needs boundaries, state, typed tools, repeatable deployment, observability, a security policy, and a way to ask a human for help. eve does not answer all of that for you; it gives those answers a place to live. It is still early to know how the approach ages across teams, stricter security requirements, and version migrations. But the shift it pushes is already useful: from agents as conversations to agents as services — software you can deploy, review, observe, and constrain. The model layer is moving the same way, as [GitHub HydraFusion multi-model orchestration](/2026/one-model-was-never-going-to-win-coding) shows: the unit worth designing is the workflow, not the single call.
 
 ## Main sources [#main-sources]
 
@@ -167,4 +168,4 @@ A maintainable agent needs boundaries, state, typed tools, repeatable deployment
 - [Vercel changelog: eve in public preview](https://vercel.com/changelog/introducing-eve-an-open-source-agent-framework)
 - [Official `vercel/eve` repo](https://github.com/vercel/eve)
 - [eve templates in the Vercel Knowledge Base](https://vercel.com/kb/eve)
-- [Reprokit](https://github.com/MarcosCamara01/reprokit)
+- [Reprokit, now Atrium](https://github.com/MarcosCamara01/atrium)

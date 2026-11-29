@@ -121,7 +121,6 @@ export function SplitTitle({ lines, className }: { lines: string[]; className?: 
   return (
     <h1
       ref={ref}
-      aria-label={lines.join(' ')}
       onPointerDown={(event) => {
         if (event.pointerType === 'touch')
           touchStart.current = { x: event.clientX, y: event.clientY };
@@ -133,6 +132,9 @@ export function SplitTitle({ lines, className }: { lines: string[]; className?: 
       onPointerUp={(event) => event.pointerType === 'touch' && onLeave()}
       className={cn('display split-title touch-pan-y [@media(hover:none)]:select-none', className)}
     >
+      {/* The heading's text for crawlers and screen readers; the letters below are
+          aria-hidden, and measure() only reads `.split-line`, so this stays out of it. */}
+      <span className="sr-only">{lines.join(' ')}</span>
       {lines.map((line, lineIndex) => (
         <span key={line} aria-hidden className="split-line">
           {[...line].map((char) => (

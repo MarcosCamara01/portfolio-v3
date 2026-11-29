@@ -1,26 +1,20 @@
 export const metadata = {
-  title: 'Stop Calling Next.js Slow: Master These Optimization Techniques',
+  title: 'Next.js Optimization: Caching, Suspense & ISR',
   description:
     'Next.js often feels slow because the app skips what the framework already ships: hybrid rendering, caching, Suspense and parallel data fetching.',
 };
 
 export const date = 'April 21, 2025';
+export const updated = 'November 29, 2026';
 export const tag = 'Next.js';
 
 In recent months, there has been growing discussion about Next.js and its reputation for being slow, especially during initial page loads or when using server components. This perception is often the result of not fully understanding or utilizing Next.js’s optimization features and rendering strategies, rather than a true limitation of the framework.
 
-Next.js actually offers powerful tools for performance, such as hybrid rendering (SSG, SSR, ISR), advanced caching, parallel data fetching, Suspense for smoother UX, and automatic image optimization. When used correctly, these features enable Next.js apps to be fast and highly responsive. In this article, I’ll explain why the “Next.js is slow” narrative exists and share practical ways to unlock the real speed of your Next.js applications.
-
-1. [Hybrid Rendering in Next.js: Mixing SSG, SSR, and ISR for Ultimate Flexibility](#hybrid-rendering-nextjs)
-1. [unstable_cache in Action: Smarter, Faster Data Fetching](#unstable-cache-action)
-1. [Instant Feedback, Smoother UX: The Power of Suspense in Next.js 15](#power-of-suspense-nextjs-15)
-1. [Advanced Image Optimization Techniques](#advanced-image-optimization)
-1. [Optimizing Data Fetching in Next.js with SWRConfig and Suspense](#swrconfig-suspense-optimization)
-1. [Parallel Data Fetching: Maximizing Efficiency in Next.js Applications](#parallel-data-fetching)
+Next.js actually offers powerful tools for performance, such as hybrid rendering (SSG, SSR, ISR), advanced caching, parallel data fetching, Suspense for smoother UX, and automatic image optimization. When used correctly, these features enable Next.js apps to be fast and highly responsive. In this article, I’ll explain why the “Next.js is slow” narrative exists and share practical ways to unlock the real speed of your Next.js applications. If you are after the lower-level wins first, start with my [Next.js bundle size and font optimization checklist](/2024/get-the-best-performance-on-nextjs-app).
 
 ## 1. Hybrid Rendering in Next.js: Mixing SSG, SSR, and ISR for Ultimate Flexibility [#hybrid-rendering-nextjs]
 
-Next.js makes it easy to combine different rendering strategies in the same project. This flexibility helps you get the best performance and user experience for each type of content in your app.[2]
+Next.js makes it easy to combine different rendering strategies in the same project. This flexibility helps you get the best performance and user experience for each type of content in your app.
 
 ### Static Site Generation (SSG)
 
@@ -102,11 +96,11 @@ You can use different strategies for different routes:
 - Use ISR for pages that update regularly (Blog, Products)
 - Use SSR for pages that need real-time or user-specific data (Dashboard)
 
-![Rendering strategies decision flowchart](https://cdn-images-1.medium.com/max/2000/1*KmHMETupo3tKwV6rxLlJ9g.png)
+![Rendering strategies: when to use SSG, ISR and SSR](/images/stop-calling-next-js-slow/rendering-strategies-flowchart.webp)
 
 ## 2. unstable_cache in Action: Smarter, Faster Data Fetching [#unstable-cache-action]
 
-unstable_cache allows you to cache the result of expensive operations (like database queries) and reuse them across requests, boosting performance.[2]
+unstable_cache allows you to cache the result of expensive operations (like database queries) and reuse them across requests, boosting performance.
 
 unstable_cache receives three parameters:
 
@@ -204,7 +198,7 @@ export async function POST(request: Request) {
 
 ### What is Suspense in Next.js 15?
 
-Suspense is a React feature that lets you show a loading indicator (a "fallback") while waiting for data or code to load. In Next.js 15, Suspense is deeply integrated with the framework's server components, making it much easier to handle loading states and improve user experience.[2]
+Suspense is a React feature that lets you show a loading indicator (a "fallback") while waiting for data or code to load. In Next.js 15, Suspense is deeply integrated with the framework's server components, making it much easier to handle loading states and improve user experience.
 
 In simple terms:
 
@@ -320,7 +314,7 @@ export function AddToCartButton({ productId }) {
 
 ## 4. Advanced Image Optimization Techniques [#advanced-image-optimization]
 
-Next.js 15's Image component offers advanced features for optimizing images automatically, improving user experience, and ensuring responsive, high-performance visuals in modern web apps.[2]
+Next.js 15's Image component offers advanced features for optimizing images automatically, improving user experience, and ensuring responsive, high-performance visuals in modern web apps.
 
 Key Features:
 
@@ -367,7 +361,7 @@ export default function ProductGallery({ images }) {
 
 ## 5. Optimizing Data Fetching in Next.js with SWRConfig and Suspense [#swrconfig-suspense-optimization]
 
-SWR (Stale-While-Revalidate) is a powerful React hook for data fetching that significantly improves user experience by serving cached data first while revalidating in the background. When combined with React Suspense, it creates an elegant solution for handling loading states in modern web applications.[2]
+SWR (Stale-While-Revalidate) is a powerful React hook for data fetching that significantly improves user experience by serving cached data first while revalidating in the background. When combined with React Suspense, it creates an elegant solution for handling loading states in modern web applications.
 
 ### Implementation Example with SWRConfig
 
@@ -559,7 +553,7 @@ export default function ActionButton() {
 
 ## 6. Parallel Data Fetching: Maximizing Efficiency in Next.js Applications [#parallel-data-fetching]
 
-While Next.js doesn't provide a dedicated API for parallel data fetching, its integration with native JavaScript patterns unlocks significant performance gains. This approach combines standard language features with Next.js-specific caching controls to optimize data loading.[2]
+While Next.js doesn't provide a dedicated API for parallel data fetching, its integration with native JavaScript patterns unlocks significant performance gains. This approach combines standard language features with Next.js-specific caching controls to optimize data loading.
 
 ### The Power of Promise.all + Next.js Caching
 

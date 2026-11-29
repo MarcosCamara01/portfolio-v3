@@ -9,14 +9,19 @@ async function fetchImage(url: string) {
   return Buffer.from(new Uint8Array(await res.arrayBuffer()));
 }
 
-// On Vercel, a page rendered at request time (CI unset) has no /public on disk, so local
-// images are fetched from the deployment instead.
+// Read from /public on disk first (always present at build time and in dev). On Vercel
+// request-time renders where /public is absent, fall back to fetching from VERCEL_URL.
 async function readImage(src: string) {
   if (src.startsWith('http')) return fetchImage(src);
-  if (!process.env.CI && process.env.VERCEL_URL && process.env.NODE_ENV === 'production') {
-    return fetchImage('https://' + process.env.VERCEL_URL + src);
+  try {
+    return await readFile(join(process.cwd(), 'public', src));
+  } catch (error) {
+    if (!process.env.CI && process.env.VERCEL_URL && process.env.NODE_ENV === 'production') {
+      const host = process.env.VERCEL_URL.replace(/^https?:\/\//, '');
+      return fetchImage(`https://${host}${src}`);
+    }
+    throw error;
   }
-  return readFile(join(process.cwd(), 'public', src));
 }
 
 async function measure(src: string) {
@@ -46,7 +51,14 @@ export async function Image({ src, alt = '' }: { src: string; alt?: string }) {
 
   return (
     <span className="mt-8 flex flex-col items-center">
-      <NextImage width={size.width} height={size.height} alt={alt} src={src} />
+      {/* The article column is 672px wide from 704px up; full width below that. */}
+      <NextImage
+        width={size.width}
+        height={size.height}
+        alt={alt}
+        src={src}
+        sizes="(min-width: 704px) 672px, 100vw"
+      />
 
       {alt ? <Caption>{alt}</Caption> : null}
     </span>

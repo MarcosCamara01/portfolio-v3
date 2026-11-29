@@ -440,13 +440,12 @@ html[data-keyboard] .row-arrow {
 
 @media (prefers-reduced-motion: no-preference) {
   /* Load sequence, one beat after another:
-       0ms     letters rise, 35ms apart (a 12-letter name is fully moving by ~450ms)
-       450ms   intro text fades up while the last letters settle
+       0ms     letters rise, 35ms apart (a 12-letter name is fully moving by ~450ms);
+               the intro text drifts up under them, visible from the first frame
        ~720ms  the dot lands (after the last letter, from its own index)
        750ms   titles already on screen get their wipe; their text shows at ~1130ms
        1100ms  lists already on screen follow, 60ms apart */
   :root {
-    --cue-intro: 450ms;
     --cue-sections: 750ms;
     --cue-lists: 1100ms;
   }
@@ -459,9 +458,10 @@ html[data-keyboard] .row-arrow {
     animation-delay: calc(var(--i) * 35ms + 300ms);
     transform-origin: 50% 90%;
   }
+  /* The intro is the page's LCP element, so it never starts hidden: a transparent first
+     frame would hold LCP back until it faded in. Only its position moves. */
   .hero-intro {
-    animation: fade-up 700ms var(--ease-out-expo) backwards;
-    animation-delay: var(--cue-intro);
+    animation: rise-in 700ms var(--ease-out-expo) backwards;
   }
 
   /* Scroll entrances run once: <RevealObserver> hides below-the-fold elements with
@@ -600,6 +600,15 @@ html[data-keyboard] .row-arrow {
   }
 }
 
+@keyframes rise-in {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* Title reveal: a signal block wipes across, the text is there when it leaves. With the
    origin fixed at the left, translateX(t) + scaleX(1 - t) keeps the right edge still while
    the left edge leaves, so the whole wipe stays on the compositor. */
@@ -656,6 +665,42 @@ html[data-keyboard] .row-arrow {
 ::view-transition-group(theme-icon) {
   animation-duration: 300ms;
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* /blog topic filter (see PostList): each post block and year section is named only for
+   this transition type, so the theme switch still sees one page. Blocks that stay slide
+   to their new place; leaving ones fade fast, arriving ones fade in just before that
+   ends, so two inverted blocks never stack. The rest of the page swaps at once and stays
+   live, so the chip clip keeps sliding underneath. */
+:root:active-view-transition-type(post-filter) [data-vt] {
+  view-transition-name: var(--vt);
+}
+:root:active-view-transition-type(post-filter)::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+:root:active-view-transition-type(post-filter)::view-transition-new(root) {
+  animation: none;
+}
+:root:active-view-transition-type(post-filter)::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+:root:active-view-transition-type(post-filter)::view-transition-old(*):only-child {
+  animation: 120ms var(--ease-out-expo) both vt-fade-out;
+}
+:root:active-view-transition-type(post-filter)::view-transition-new(*):only-child {
+  animation: 220ms var(--ease-out-expo) 90ms both vt-fade-in;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -40,6 +40,7 @@ export async function FeaturedProject() {
           target="_blank"
           rel="noopener noreferrer"
           data-reveal="media"
+          aria-label="Open Ecommerce Template live demo"
           className="shot block overflow-hidden"
         >
           <Image

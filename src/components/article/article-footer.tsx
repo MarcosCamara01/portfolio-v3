@@ -10,8 +10,14 @@ import { cn } from '@/lib/cn';
 import { useCurrentPost } from './use-current-post';
 
 export function ArticleFooter({ posts }: { posts: Post[] }) {
-  const { post, older } = useCurrentPost(posts);
+  const { post, newer, older } = useCurrentPost(posts);
   if (post == null) return null;
+
+  // Oldest first, left to right: the previous (older) post, then the next (newer) one.
+  const neighbours = [
+    older && { post: older, label: 'Previous post' },
+    newer && { post: newer, label: 'Next post' },
+  ].filter((item): item is { post: Post; label: string } => item != null);
 
   return (
     <aside>
@@ -28,7 +34,11 @@ export function ArticleFooter({ posts }: { posts: Post[] }) {
 
       <nav
         aria-label="More posts"
-        className={cn('mt-7 flex flex-col bg-surface', older && 'md:grid md:grid-cols-2')}
+        className={cn(
+          'mt-7 flex flex-col bg-surface',
+          neighbours.length === 1 && 'md:grid md:grid-cols-2',
+          neighbours.length === 2 && 'md:grid md:grid-cols-3'
+        )}
       >
         <Link href="/blog" className="back press flex flex-col gap-1.5 p-4">
           <span className="label inline-flex items-center gap-2">
@@ -39,18 +49,34 @@ export function ArticleFooter({ posts }: { posts: Post[] }) {
             {posts.length} posts since {posts.at(-1)?.year}
           </span>
         </Link>
-        {older ? (
-          <Link
-            href={postHref(older)}
-            className="latest press flex flex-col gap-1.5 bg-inv p-4 text-inv-ink"
-          >
-            <span className="label inline-flex items-center gap-2 text-inv-signal">
-              Previous post
-              <ArrowRight className="latest-arrow" />
-            </span>
-            <span className="text-base font-semibold leading-[1.3]">{older.title}</span>
-          </Link>
-        ) : null}
+        {neighbours.map(({ post: neighbour, label }, i) => {
+          // One inverted block, always last, so two never sit side by side; an earlier
+          // cell stays on the surface, split from "All writing" by a soft line.
+          const inverted = i === neighbours.length - 1;
+          return (
+            <Link
+              key={label}
+              href={postHref(neighbour)}
+              className={cn(
+                'latest press flex flex-col gap-1.5 p-4',
+                inverted
+                  ? 'bg-inv text-inv-ink'
+                  : 'border-t border-soft after:bg-signal md:border-l md:border-t-0'
+              )}
+            >
+              <span
+                className={cn(
+                  'label inline-flex items-center gap-2',
+                  inverted ? 'text-inv-signal' : 'text-signal'
+                )}
+              >
+                {label}
+                <ArrowRight className="latest-arrow" />
+              </span>
+              <span className="text-base font-semibold leading-[1.3]">{neighbour.title}</span>
+            </Link>
+          );
+        })}
       </nav>
     </aside>
   );

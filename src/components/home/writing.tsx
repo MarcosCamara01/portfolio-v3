@@ -21,7 +21,7 @@ export async function Writing() {
           href="/blog"
           className="row label flex items-center justify-between border-t border-soft py-4 text-[15px]"
         >
-          <span>All posts</span>
+          <span>All AI &amp; Next.js articles</span>
           <ArrowRight className="row-arrow-static" />
         </Link>
       </div>

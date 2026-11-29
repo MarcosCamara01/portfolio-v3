@@ -1,14 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  LayoutGroup,
-  LazyMotion,
-  domMax,
-  m,
-  useReducedMotion,
-} from 'framer-motion';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import type { Post } from '@/lib/posts';
 import { cn } from '@/lib/cn';
 import { formatDay } from '@/lib/dates';
@@ -16,11 +9,35 @@ import { PostRow } from './post-row';
 import { LatestPost } from './latest-post';
 
 const ALL = 'All';
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+
+// A view-transition-name, read by globals.css only during a filter transition.
+function vt(name: string) {
+  return {
+    'data-vt': '',
+    style: { '--vt': name.replace(/[^\w-]/g, '-') } as CSSProperties,
+  };
+}
+
+// Filtering runs as a typed view transition (styles in globals.css), so blocks slide to
+// their new place without a layout-animation library. Typed transitions are newer than
+// view transitions themselves; without them, or with reduced motion, the list swaps at once.
+function withTransition(update: () => void) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || typeof ViewTransition === 'undefined' || !('types' in ViewTransition.prototype)) {
+    update();
+    return;
+  }
+  const transition = document.startViewTransition({
+    update: () => flushSync(update),
+    types: ['post-filter'],
+  });
+  // `ready` rejects when the browser skips the animation (e.g. a hidden tab); the list
+  // still updates.
+  transition.ready.catch(() => {});
+}
 
 export function PostList({ posts }: { posts: Post[] }) {
   const [active, setActive] = useState(ALL);
-  const reduced = useReducedMotion();
   const tags = [ALL, ...new Set(posts.map((post) => post.tag).filter((t): t is string => !!t))];
   const visible = active === ALL ? posts : posts.filter((post) => post.tag === active);
 
@@ -61,95 +78,70 @@ export function PostList({ posts }: { posts: Post[] }) {
     return () => observer.disconnect();
   }, [active]);
 
-  const spring = reduced
-    ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 500, damping: 40 };
-  // Swaps are opacity only. The leaving block fades fast and out of flow (popLayout); the
-  // new one starts just before that ends, so two inverted blocks never stack.
-  const swap = {
-    initial: { opacity: 0 },
-    animate: {
-      opacity: 1,
-      transition: reduced ? { duration: 0 } : { delay: 0.09, duration: 0.22, ease: EASE_OUT_EXPO },
-    },
-    exit: {
-      opacity: 0,
-      transition: reduced ? { duration: 0 } : { duration: 0.12, ease: EASE_OUT_EXPO },
-    },
-  };
-  // Position only: a section that changes height must not scale its heading.
-  const layout = reduced ? false : ('position' as const);
-
   return (
-    // domMax: the rows and sections rely on layout animations.
-    <LazyMotion features={domMax} strict>
-      <LayoutGroup>
-        <div className="pb-7 pt-5">
-          <div
-            ref={groupRef}
-            role="group"
-            aria-label="Filter posts by topic"
-            className="relative flex flex-wrap gap-2"
-          >
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={tag === active}
-                onClick={() => {
-                  if (tag === active) return;
-                  clicked.current = true;
-                  setActive(tag);
-                }}
-                className={cn(
-                  'chip label press h-11 whitespace-nowrap px-4',
-                  !clip && tag === active && 'bg-inv text-inv-ink'
-                )}
-              >
-                {tag}
-              </button>
-            ))}
-            {clip ? (
-              <div
-                aria-hidden
-                className="chip-overlay pointer-events-none absolute inset-0 flex flex-wrap gap-2 bg-inv text-inv-ink"
-                style={{ clipPath: clip.value, transition: clip.animate ? undefined : 'none' }}
-              >
-                {tags.map((tag) => (
-                  <span key={tag} className="label flex h-11 items-center whitespace-nowrap px-4">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        <AnimatePresence mode="popLayout" initial={false}>
-          {latest ? (
-            <m.div key={`latest-${latest.id}`} layout={layout} {...swap} transition={spring}>
-              <LatestPost post={latest} withDescription />
-            </m.div>
-          ) : null}
-          {ordered.map(([year, list]) => (
-            <m.section key={year} layout={layout} {...swap} transition={spring}>
-              <div className="flex items-baseline justify-between pb-2.5 pt-11 md:pt-[72px]">
-                <h2 className="display text-4xl leading-none md:text-5xl">{year}</h2>
-                <span className="label">
-                  {list.length} {list.length === 1 ? 'post' : 'posts'}
-                </span>
-              </div>
-              <AnimatePresence mode="popLayout" initial={false}>
-                {list.map((post) => (
-                  <m.div key={post.id} layout={layout} {...swap} transition={spring}>
-                    <PostRow post={post} date={formatDay(post.date)} detailed />
-                  </m.div>
-                ))}
-              </AnimatePresence>
-            </m.section>
+    <>
+      <div className="pb-7 pt-5">
+        <div
+          ref={groupRef}
+          role="group"
+          aria-label="Filter posts by topic"
+          className="relative flex flex-wrap gap-2"
+        >
+          {tags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              aria-pressed={tag === active}
+              onClick={() => {
+                if (tag === active) return;
+                clicked.current = true;
+                withTransition(() => setActive(tag));
+              }}
+              className={cn(
+                'chip label press h-11 whitespace-nowrap px-4',
+                !clip && tag === active && 'bg-inv text-inv-ink'
+              )}
+            >
+              {tag}
+            </button>
           ))}
-        </AnimatePresence>
-      </LayoutGroup>
-    </LazyMotion>
+          {clip ? (
+            <div
+              aria-hidden
+              className="chip-overlay pointer-events-none absolute inset-0 flex flex-wrap gap-2 bg-inv text-inv-ink"
+              style={{ clipPath: clip.value, transition: clip.animate ? undefined : 'none' }}
+            >
+              {tags.map((tag) => (
+                <span key={tag} className="label flex h-11 items-center whitespace-nowrap px-4">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {latest ? (
+        <section key={`latest-${latest.id}`} {...vt(`latest-${latest.id}`)}>
+          <h2 className="sr-only">Latest post</h2>
+          <LatestPost post={latest} withDescription />
+        </section>
+      ) : null}
+      {ordered.map(([year, list]) => (
+        <section key={year} {...vt(`year-${year}`)}>
+          <div className="flex items-baseline justify-between pb-2.5 pt-11 md:pt-[72px]">
+            <h2 className="display text-4xl leading-none md:text-5xl">{year}</h2>
+            <span className="label">
+              {list.length} {list.length === 1 ? 'post' : 'posts'}
+            </span>
+          </div>
+          {list.map((post) => (
+            <div key={post.id} {...vt(`post-${post.id}`)}>
+              <PostRow post={post} date={formatDay(post.date)} detailed />
+            </div>
+          ))}
+        </section>
+      ))}
+    </>
   );
 }

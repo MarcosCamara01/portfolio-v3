@@ -21,15 +21,31 @@ export function ArticleHeader({ posts }: { posts: Post[] }) {
       <JsonLd
         data={{
           '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: post.title,
-          description: post.description ?? undefined,
-          datePublished: isoDate(post.date),
-          url,
-          mainEntityOfPage: url,
-          author: AUTHOR,
-          keywords: post.tag ?? undefined,
-          inLanguage: 'en',
+          '@graph': [
+            {
+              '@type': 'BlogPosting',
+              '@id': `${url}#article`,
+              headline: post.title,
+              description: post.description ?? undefined,
+              image: `${SITE_URL}/opengraph-image`,
+              datePublished: isoDate(post.date),
+              dateModified: isoDate(post.updated ?? post.date),
+              url,
+              mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+              author: AUTHOR,
+              publisher: { '@id': `${SITE_URL}/#person` },
+              keywords: post.tag ?? undefined,
+              inLanguage: 'en',
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+                { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+                { '@type': 'ListItem', position: 3, name: post.title, item: url },
+              ],
+            },
+          ],
         }}
       />
       <Link href="/blog" className="back label press inline-flex items-center gap-2 pb-2 pt-[18px]">
@@ -44,6 +60,12 @@ export function ArticleHeader({ posts }: { posts: Post[] }) {
           <span aria-hidden>·</span>
           <span>{post.minutes} min read</span>
         </span>
+        {post.updated ? (
+          <span className="flex gap-2">
+            <span aria-hidden>·</span>
+            <span>Updated {formatFull(post.updated)}</span>
+          </span>
+        ) : null}
         {post.tag ? (
           <span className="flex gap-2">
             <span aria-hidden>·</span>

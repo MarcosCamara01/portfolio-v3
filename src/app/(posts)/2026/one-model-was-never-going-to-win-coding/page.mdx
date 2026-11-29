@@ -1,10 +1,11 @@
 export const metadata = {
-  title: 'One Model Was Never Going to Win Coding',
+  title: 'GitHub HydraFusion & Multi-Model Coding',
   description:
     'GitHub promises frontier quality at a fraction of the cost with HydraFusion. Its own table shows that quality only held in one of three benchmarks.',
 };
 
 export const date = 'September 10, 2026';
+export const updated = 'November 29, 2026';
 export const tag = 'AI';
 
 > Choosing between Claude Opus 5 and GPT-5.6 Sol treats the model as the whole product. HydraFusion's benchmark table shows the real lever is the workflow, and even that only beat the frontier baseline in one of three tests.
@@ -25,7 +26,7 @@ HydraFusion changes the target. Instead of assigning an entire request to one mo
 
 A single model selector was always an awkward fit for how programming work actually looks. Most requests involve straightforward edits, while a smaller fraction require deep structural understanding of the repository. Routing everything to a frontier model incurs unnecessary cost. Conversely, relying exclusively on smaller models risks introducing regressions into production branches.
 
-The industry is shifting from model selection to workflow construction, and HydraFusion is GitHub's bet on that transition. The question for engineering teams is straightforward: does this orchestration protect output quality, or does it primarily cut inference spend?
+The industry is shifting from model selection to workflow construction, and HydraFusion is GitHub's bet on that transition. The same move is happening one layer down, where frameworks like [Vercel eve durable agent services](/2026/vercel-eve-durable-backend-agents) treat an agent as a deployable system rather than a single model call. The question for engineering teams is straightforward: does this orchestration protect output quality, or does it primarily cut inference spend?
 
 ## 2. Auto picks a model. HydraFusion picks a workflow [#auto-vs-hydrafusion]
 
@@ -71,6 +72,13 @@ GitHub has not released data showing the production traffic distribution across 
 GitHub's cost accounting aggregates every leg invoked during execution: drafting, critique, revision, escalation, retries, and fallbacks. Usage is billed according to the standard token rates of each model called. When a cascade fails its initial quality gate, you pay for both models plus the latency of running two passes in sequence.
 
 ## 4. Cost fell in every test. Quality held in one [#the-table]
+
+**How this comparison was verified**
+
+- Checked: September 2026.
+- Primary sources: GitHub's HydraFusion announcement, VentureBeat's reporting on the launch, and Joe Binder's post on Copilot Auto.
+- Scope: the offline, medium-reasoning benchmark results GitHub reported against Claude Opus 5 and GPT-5.6 Sol. I did not rerun the benchmarks.
+- Disclosure: _No affiliation, sponsorship, or affiliate links._
 
 GitHub evaluated tuned HydraFusion policies across three agentic coding benchmarks, comparing them against Claude Opus 5 and GPT-5.6 Sol. All models were tested at medium reasoning effort. Cost represents the estimated workflow total across all legs. Quality represents verified task quality: the percentage of tasks confirmed as correctly resolved. GitHub noted that the published data reflects its best-performing configuration rather than an average across all tested policies.
 

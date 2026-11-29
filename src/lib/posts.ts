@@ -9,6 +9,8 @@ export type Heading = {
 export type Post = {
   id: string;
   date: string;
+  // Optional `export const updated`, for posts revised after they went out.
+  updated: string | null;
   year: string;
   title: string;
   description: string | null;
@@ -77,6 +79,17 @@ export async function getPosts(): Promise<Post[]> {
           throw new Error(`Date "${date}" in ${file} does not match its "${year}" directory`);
         }
 
+        // Unlike `date`, `updated` may fall in any later year: old posts get revised.
+        const updated = optional(source, /export\s+const\s+updated\s*=\s*(['"])(.+?)\1/);
+        if (updated != null && !DATE.test(updated)) {
+          throw new Error(
+            `Updated date "${updated}" in ${file} must look like "September 10, 2026"`
+          );
+        }
+        if (updated != null && new Date(updated).getTime() < new Date(date).getTime()) {
+          throw new Error(`Updated date "${updated}" in ${file} is before its date "${date}"`);
+        }
+
         // Count prose only: code blocks, imports, JSX tags and link targets aren't read.
         const prose = source
           .replace(/^export[\s\S]*?;\s*$/gm, '')
@@ -89,6 +102,7 @@ export async function getPosts(): Promise<Post[]> {
         return {
           id: slug,
           date,
+          updated,
           year,
           title,
           description: optional(source, /description:\s*(['"`])([\s\S]+?)\1\s*,/),

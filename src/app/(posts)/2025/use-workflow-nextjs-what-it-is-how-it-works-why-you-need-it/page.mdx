@@ -1,10 +1,11 @@
 export const metadata = {
-  title: '"use workflow" Next.js: What It Is, How It Works, and Why You Need It',
+  title: '"use workflow" in Next.js: Durable Workflows',
   description:
     '"use workflow" turns an async function into a durable workflow: send an email, wait 24 hours and follow up, without a cron job or a queue.',
 };
 
 export const date = 'December 1, 2025';
+export const updated = 'November 29, 2026';
 export const tag = 'Next.js';
 
 Imagine your application needs to send a welcome email, wait 24 hours, and then send an automatic follow-up. Your current solution? Probably a cron job, a Redis worker, or a message queue with separate infrastructure. **What if you could do it all in a Next.js function with a simple `await sleep("24h")`?**
@@ -12,17 +13,6 @@ Imagine your application needs to send a welcome email, wait 24 hours, and then 
 That's exactly what `"use workflow"` does, a new directive that turns your async functions into durable workflows. No more queues, no more cron jobs, no more extra infrastructure. Just JavaScript code that works.
 
 In this article, I'll explain how `"use workflow"` works internally, showcase advanced use cases that change the game, and show you exactly how to get started building reliable systems without extra infrastructure.
-
-1. [What is "use workflow"?](#what-is-use-workflow)
-1. [Why You Need This Now](#why-you-need-this-now)
-1. [Advanced Use Cases That Change the Game](#advanced-use-cases-that-change-the-game)
-1. [What Nobody Tells You About Directives](#what-nobody-tells-you-about-directives)
-1. [Steps: Where Your Business Logic Lives](#steps-where-your-business-logic-lives)
-1. [Real-World Example: AI-Powered Email System](#real-world-example-ai-powered-email-system)
-1. [Webhooks: Waiting for External Events](#webhooks-waiting-for-external-events)
-1. [The 5 Key Advantages](#the-5-key-advantages)
-1. [When NOT to Use Workflows](#when-not-to-use-workflows)
-1. [Deployment: The Magic of Framework-defined Infrastructure](#deployment-the-magic-of-framework-defined-infrastructure)
 
 ## 1. What is "use workflow"? [#what-is-use-workflow]
 
@@ -305,7 +295,7 @@ export async function welcome(email: string, name: string, plan: string) {
 }
 ```
 
-This workflow orchestrates three different operations. **If the email service fails, only that specific step retries, not the AI generation that already completed**.
+This workflow orchestrates three different operations. **If the email service fails, only that specific step retries, not the AI generation that already completed**. The same idea of splitting work into durable, independently retried stages is what drives [multi-model coding workflows](/2026/one-model-was-never-going-to-win-coding), where a cheap draft and an expensive review run as separate legs.
 
 ## 7. Webhooks: Waiting for External Events [#webhooks-waiting-for-external-events]
 
@@ -354,7 +344,7 @@ export async function validatePayment(orderId: string) {
 
 Be honest about limitations. Workflows are NOT for:
 
-- **Synchronous operations in HTTP requests**: If you need to respond immediately to the user in under 100ms
+- **Synchronous operations in HTTP requests**: If you need to respond immediately to the user in under 100ms, focus on [Next.js app performance basics](/2024/get-the-best-performance-on-nextjs-app) instead
 - **Ultra-simple tasks**: If your function completes in 50ms and never fails, durability is overkill
 - **Real-time processing**: Workflows add minimal latency (~50-100ms) for persistence
 
@@ -372,4 +362,4 @@ Want to deploy elsewhere? WDK is completely open source. Community implementatio
 
 **Are you building systems that need to be reliable and not just fast?** Durable workflows eliminate one of the biggest obstacles in modern applications. You no longer need to be an expert in distributed systems to build reliable software.
 
-**Have you used workflows in Next.js or have a use case you'd like to automate?** Share your experience in the comments 👇
+Start small: pick one flow that currently depends on a cron job or a queue, such as a delayed follow-up email, and rewrite it as a single workflow. If it survives a deploy mid-sleep, you have your answer.

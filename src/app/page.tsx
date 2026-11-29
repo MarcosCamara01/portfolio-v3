@@ -20,10 +20,37 @@ export default function Home() {
         data={{
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+            {
+              '@type': 'WebSite',
+              '@id': `${SITE_URL}/#website`,
+              url: `${SITE_URL}/`,
+              name: 'Marcos Cámara',
+              description:
+                'Personal site and engineering blog of Marcos Cámara, full-stack developer working on Next.js applications and production AI agents.',
+              inLanguage: 'en',
+              publisher: { '@id': `${SITE_URL}/#person` },
+            },
+            {
+              '@type': 'ProfilePage',
+              '@id': `${SITE_URL}/#profilepage`,
+              url: `${SITE_URL}/`,
+              name: 'Marcos Cámara — Full-Stack Developer',
+              isPartOf: { '@id': `${SITE_URL}/#website` },
+              mainEntity: { '@id': `${SITE_URL}/#person` },
+            },
             {
               ...AUTHOR,
               worksFor: { '@type': 'Organization', name: 'Togga', url: 'https://togga.com' },
+            },
+            {
+              '@type': 'SoftwareSourceCode',
+              name: 'Ecommerce Template',
+              description:
+                'An open-source Next.js 16 storefront with a catalog, cart and wishlist, Stripe Checkout priced on the server, and an admin catalog kept in sync with Stripe.',
+              codeRepository: 'https://github.com/MarcosCamara01/ecommerce-template',
+              url: 'https://ecommerce-template-mpc.vercel.app',
+              programmingLanguage: ['TypeScript', 'Next.js'],
+              author: { '@id': `${SITE_URL}/#person` },
             },
           ],
         }}

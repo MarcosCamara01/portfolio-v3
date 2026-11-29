@@ -1,24 +1,14 @@
 export const metadata = {
-  title: 'Get the Best Performance on Your Next.js App',
+  title: 'Next.js Bundle & Core Web Vitals Checklist',
   description:
     'Ten changes that make a Next.js app load faster, from shipping less JavaScript to checking the bundle size.',
 };
 
 export const date = 'March 10, 2024';
+export const updated = 'November 29, 2026';
 export const tag = 'Next.js';
 
 Do you want to get 100 percent performance on your website with Next.js? Here is a collection of tricks to get it.
-
-1. [Load only the JavaScript and CSS you need](#load-only-js-and-css-you-need)
-1. [Lazy Loading of dependencies](#lazy-loading-of-dependencies)
-1. [Use the Image component from Next.js](#use-the-image-component-from-nextjs)
-1. [Prefer CSS over JavaScript](#prefer-css-over-js)
-1. [Avoid showing a loader at the beginning](#avoid-showing-a-loader-at-beginning)
-1. [Use the Next.js Font Optimization](#use-nextjs-font-optimization)
-1. [Script Optimization](#script-optimization)
-1. [Remove unused packages](#remove-unused-packages)
-1. [Check the current bundle size](#check-current-bundle-size)
-1. [Use Server Components](#use-server-components)
 
 ## 1. Load only the JavaScript and CSS you need [#load-only-js-and-css-you-need]
 
@@ -84,8 +74,8 @@ export default function Page() {
 
 The Next.js Image component extends the HTML `<img>` element with features for automatic image optimization:
 
-- Size Optimization: Automatically serve correctly sized images for each device, using modern image formats like jpg and AVIF.
-- Visual Stability: Prevent [layout shift](https://nextjs.org/learn-pages-router/seo/web-performance/cls) automatically when images are loading.
+- Size Optimization: Automatically serve correctly sized images for each device, using modern image formats like WebP and AVIF.
+- Visual Stability: Prevent [layout shift](https://nextjs.org/learn/seo/cls) automatically when images are loading.
 - Faster Page Loads: Images are only loaded when they enter the viewport using native browser lazy loading, with optional blur-up placeholders.
 - Asset Flexibility: On-demand image resizing, even for images stored on remote servers
 
@@ -122,7 +112,7 @@ Check and learn how to use CSS because:
 
 Sometimes we put a loading screen at the beginning, which is fatal for the user’s perception of loading! Optimise your website so that it renders on the server and can display useful information from the start.
 
-Instead of a loader you can also use React’s Suspense component for some small sections. With this convention, you can show an [instant loading state](https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming#instant-loading-states) from the server while the content of a route segment loads. The new content is automatically swapped in once rendering is complete.
+Instead of a loader you can also use React’s Suspense component for some small sections. With this convention, you can show an [instant loading state](https://nextjs.org/docs/app/api-reference/file-conventions/loading) from the server while the content of a route segment loads. The new content is automatically swapped in once rendering is complete.
 
 ![loading.js overview](/images/get-the-best-performance-on-nextjs-app/QhxJsVosZAJmCknJPA.jpg)
 
@@ -132,7 +122,7 @@ Instead of a loader you can also use React’s Suspense component for some small
 
 `next/font` includes built-in automatic self-hosting for any font file. This means you can optimally load web fonts with zero layout shift, thanks to the underlying CSS `size-adjust` property used.
 
-<YouTube videoId="L8_98i_bMMA" />
+<YouTube videoId="L8_98i_bMMA" title="Next.js Font Optimization with next/font" />
 
 This new font system also allows you to conveniently use all Google Fonts with performance and privacy in mind. CSS and font files are downloaded at build time and self-hosted with the rest of your static assets. No requests are sent to Google by the browser.
 
@@ -180,7 +170,7 @@ Sometimes we forget to remove packages that are defined in `package.json` but no
 npm i depcheck
 ```
 
-![depcheck package example](/images/get-the-best-performance-on-nextjs-app/hQZSmOTEQFQ.png)
+![depcheck package example](/images/get-the-best-performance-on-nextjs-app/hQZSmOTEQFQ.webp)
 
 ## 9. Check the current bundle size [#check-current-bundle-size]
 
@@ -194,7 +184,7 @@ npm i @next/bundle-analyzer
 
 ## 10. Use Server Components [#use-server-components]
 
-React Server Components allow you to write UI that can be rendered and optionally cached on the server.
+React Server Components allow you to write UI that can be rendered and optionally cached on the server. Once your components run on the server, the next step is [Next.js caching, Suspense, and parallel data fetching](/2025/stop-calling-next-js-slow-master-these-optimization-techniques).
 
 There are a couple of benefits to doing the rendering work on the server, including:
 
