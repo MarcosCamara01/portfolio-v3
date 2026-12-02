@@ -2,9 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeading } from '@/components/common/page-heading';
 import { ArrowLeft, ArrowRight } from '@/components/common/icons';
+import { SITE_NAME } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Page not found',
+  // The layout's relative canonical and og:url resolve to /_not-found here. Metadata
+  // merges shallowly, so these replace the layout's objects and drop both tags.
+  alternates: {},
+  openGraph: { siteName: SITE_NAME },
 };
 
 export default function NotFound() {

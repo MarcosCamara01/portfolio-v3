@@ -31,7 +31,7 @@ export function Experience() {
               {job.when}
             </span>
             <div className="flex flex-col gap-1">
-              <span className="text-lg font-bold md:text-xl">
+              <h3 className="text-lg font-bold md:text-xl">
                 {job.company ? (
                   <>
                     <a
@@ -46,7 +46,7 @@ export function Experience() {
                   </>
                 ) : null}
                 {job.role}
-              </span>
+              </h3>
               <span className="text-[15px] leading-normal text-sub md:leading-[1.55]">
                 {job.description}
               </span>

@@ -34,6 +34,8 @@ module.exports = withMDX({
         destination: '/2025/stop-calling-next-js-slow-master-these-optimization-techniques',
         statusCode: 301,
       },
+      // /about was live for a few hours before its content moved to the home page.
+      { source: '/about', destination: '/', statusCode: 301 },
     ];
   },
 });
