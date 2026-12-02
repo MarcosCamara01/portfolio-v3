@@ -4,7 +4,7 @@ import { H2 } from '@/components/mdx/headings';
 import { P } from '@/components/mdx/p';
 import { UL, Li } from '@/components/mdx/lists';
 import { A } from '@/components/mdx/a';
-import { GITHUB_URL, LINKEDIN_URL, X_URL } from '@/lib/site';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, X_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -68,8 +68,8 @@ export default function PrivacyPage() {
 
         <H2>5. Contact</H2>
         <P>
-          Questions about any of this? Message me on <A href={X_URL}>X</A> or{' '}
-          <A href={LINKEDIN_URL}>LinkedIn</A>.
+          Questions about any of this? Email me at <A href={`mailto:${EMAIL}`}>{EMAIL}</A>, or
+          message me on <A href={X_URL}>X</A> or <A href={LINKEDIN_URL}>LinkedIn</A>.
         </P>
       </div>
     </section>

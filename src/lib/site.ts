@@ -5,6 +5,7 @@ export const GITHUB_URL = 'https://github.com/MarcosCamara01';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/marcospenelascamara';
 export const X_URL = 'https://x.com/marcoscamara01';
 export const X_HANDLE = '@marcoscamara01';
+export const EMAIL = 'marcospenelascamara@gmail.com';
 
 // One Person node for the whole site: pages reference it by `@id`.
 export const AUTHOR = {

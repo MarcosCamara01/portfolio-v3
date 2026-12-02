@@ -5,10 +5,10 @@ import { ArrowUpRight, GitHub } from '@/components/common/icons';
 import { H2 } from '@/components/mdx/headings';
 import { P } from '@/components/mdx/p';
 import { A } from '@/components/mdx/a';
-import { GITHUB_URL, LINKEDIN_URL, SITE_URL, X_HANDLE, X_URL } from '@/lib/site';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL, X_HANDLE, X_URL } from '@/lib/site';
 
 const DESCRIPTION =
-  'Reach Marcos Cámara via LinkedIn, X, or GitHub for full-stack engineering roles, technical discussions, or open-source work.';
+  'Reach Marcos Cámara by email, LinkedIn, X, or GitHub for full-stack engineering roles, technical discussions, or open-source work.';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -53,11 +53,18 @@ export default function ContactPage() {
 
       <div className="mt-4">
         <H2>1. Hiring and roles</H2>
-        <P>For full-stack, Next.js, or AI engineering roles, message me on LinkedIn.</P>
+        <P>
+          For full-stack, Next.js, or AI engineering roles, message me on LinkedIn or send me an
+          email.
+        </P>
         <div className="label mt-5 flex flex-wrap gap-2">
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={FILL}>
             <span>Message me on LinkedIn</span>
             <ArrowUpRight className="btn-arrow" />
+          </a>
+          {/* Shown in full and lowercase, so it can be copied when no mail app is set up. */}
+          <a href={`mailto:${EMAIL}`} className={LINE}>
+            <span className="normal-case [overflow-wrap:anywhere]">{EMAIL}</span>
           </a>
         </div>
 

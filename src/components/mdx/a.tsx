@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 export function A({ children, className, href = '', ...props }: ComponentProps<'a'>) {
   const styles = cn('link', className);
 
-  if (href.startsWith('#')) {
+  if (href.startsWith('#') || href.startsWith('mailto:')) {
     return (
       <a href={href} className={styles} {...props}>
         {children}
