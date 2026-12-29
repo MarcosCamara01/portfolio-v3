@@ -116,12 +116,11 @@ export function StarshipVideo() {
           }}
         />
         <span className="font-mono text-xs tabular-nums">{timestamp(duration)}</span>
-        <span className="ml-5 hidden font-mono text-xs sm:block">Moderat · A New Error</span>
         <button
           type="button"
           className={control}
           aria-label={muted ? 'Unmute video' : 'Mute video'}
-          title={muted ? 'Unmute · Moderat · A New Error' : 'Mute'}
+          title={muted ? 'Unmute' : 'Mute'}
           onClick={() => setMuted(!muted)}
         >
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
