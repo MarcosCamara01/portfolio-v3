@@ -61,7 +61,7 @@ function ProjectArticle({
   children: ReactNode;
 }) {
   return (
-    <article className="flex flex-col">
+    <article className="flex flex-col first-of-type:pt-3">
       {children}
       <div className="flex flex-col gap-3 py-4 md:py-5">
         <div className="flex items-start justify-between gap-4">
