@@ -1,0 +1,39 @@
+.player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  background: var(--code);
+}
+
+.player:fullscreen video {
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.seek {
+  appearance: none;
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  margin: 0 12px;
+  cursor: pointer;
+  background:
+    linear-gradient(var(--signal), var(--signal)) left center no-repeat,
+    linear-gradient(#ffffff45, #ffffff45) left center no-repeat;
+  outline-offset: -2px;
+}
+
+.seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 14px;
+  background: var(--code-ink);
+}
+
+.seek::-moz-range-thumb {
+  width: 8px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-ink);
+}
