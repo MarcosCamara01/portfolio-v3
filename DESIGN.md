@@ -94,7 +94,7 @@ Sections are separated by space, not rules. The only lines are 1px `soft` rows. 
 
 ## Components
 
-- Section title: display 48/36, squeezes in on scroll.
+- Section title: display 48/36.
 - Row: date column + title (+ dek, tag, minutes on /blog). Hover or press wipes an ink block across it.
 - Latest block: inverted, label in `inv-signal`, display title that widens on hover.
 - Buttons: primary is an inverted block; secondary is text with an icon. Icons are 2.5px square-cap strokes; GitHub uses its mark.
@@ -105,25 +105,23 @@ Sections are separated by space, not rules. The only lines are 1px `soft` rows. 
 One big moment, then quiet craft. Everything works with a finger as well as a mouse, and collapses under `prefers-reduced-motion`.
 
 - Hero (the big moment): letters rise one by one out of line masks (tall enough for the Á accent), the red dot lands last with a small squash. Afterwards the letter nearest the pointer widens on Archivo's `wdth` axis and its neighbours follow; on touch, dragging a finger across the name does the same. `SplitTitle` is reused for "WRITING." on /blog.
-- Home and /blog section headings: a red block wipes across and uncovers the title, once, when it enters the viewport (`RevealObserver` sets `data-inview`). Lists under them stagger in. Anything already on screen at load runs the same entrance from CSS on the load sequence (no JS, no flash); the hero title is never hidden, so LCP is unaffected.
-- Articles have no scroll entrances: the text is for reading. Only the reading-progress bar moves.
-- Project screenshot: curtain reveal when it enters; on hover it pans down slowly.
+- No scroll entrances anywhere: below-the-fold sections render ready to read from the first frame. After the first client-side route change (`RouteEntry` sets `data-entered`), pages arrive at rest so the entrance plays once per visit.
+- Project screenshot: on hover it pans down slowly.
 - Rows: a 2px red line draws underneath, the title shifts 6px and an arrow arrives. Latest block: a red bar grows along its foot.
 - Primary button: red floods up from the bottom; secondary: underline draws under the label.
 - Links: the red underline leaves to the right and returns from the left.
-- Star badge counts up the first time it is seen. Theme toggle: soft cross-fade via the View Transitions API. Blog chips: the active block slides between chips. Article: reading-progress bar tied to scroll.
+- Theme toggle: soft cross-fade via the View Transitions API. Blog chips: the active block slides between chips. Article: reading-progress bar tied to scroll.
 
 ### Timing
 
 One scale for the whole site (defined at the top of the motion rules in `globals.css`):
 
 - Press 120ms. Hover exit 250ms, hover entry 350ms (lines, arrows, fills); bigger surfaces 450–700ms. Touch feedback 200ms, so it lands while the finger is down.
-- Entrances 600–800ms; wipes and curtains 800–1000ms. `ease-out-expo` for things that arrive or follow the pointer, an ease-in-out for wipes that cover and uncover.
-- Staggers: 35ms per letter, 60ms per list item.
-- Load sequence: letters from 0ms → intro text 450ms → dot ~720ms → on-screen section titles 750ms (text shows at ~1130ms) → on-screen lists 1100ms.
-- Scroll reveal: the title's text shows when the block fully covers it (384ms into 800ms); its list starts at 250ms.
+- Page entrances 650–800ms. `ease-out-expo` for things that arrive or follow the pointer, an ease-in-out for wipes (chip overlay, link underline).
+- Stagger: 35ms per letter.
+- Load sequence: letters from 0ms → intro text 0ms → dot ~720ms.
 
-Without JS, below-the-fold content is never hidden, and on-screen entrances end on their own.
+Without JS, page-entry animations still run from CSS and end on their own.
 
 ## Delivery
 

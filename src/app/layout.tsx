@@ -6,7 +6,7 @@ import { ThemeProvider } from 'next-themes';
 import { Analytics } from '@vercel/analytics/react';
 import { SiteHeader } from '@/components/common/site-header';
 import { SiteFooter } from '@/components/common/site-footer';
-import { RevealObserver } from '@/components/common/reveal-observer';
+import { RouteEntry } from '@/components/common/route-entry';
 import { KeyboardMode } from '@/components/common/keyboard-mode';
 import { SITE_NAME, SITE_URL, X_HANDLE } from '@/lib/site';
 
@@ -91,7 +91,7 @@ export default function RootLayout({
             <SiteFooter />
           </div>
         </ThemeProvider>
-        <RevealObserver />
+        <RouteEntry />
         <KeyboardMode />
         {/* The insights script only exists on Vercel deployments. */}
         {process.env.VERCEL ? <Analytics /> : null}

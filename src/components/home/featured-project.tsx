@@ -124,7 +124,6 @@ export async function FeaturedProject() {
           href={ECOMMERCE.demo}
           target="_blank"
           rel="noopener noreferrer"
-          data-reveal="media"
           aria-label="Open Ecommerce Template live demo"
           className="shot block overflow-hidden"
         >
