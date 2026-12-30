@@ -12,7 +12,7 @@ export async function Writing() {
   return (
     <section>
       <SectionTitle>Writing</SectionTitle>
-      <div data-reveal="list">
+      <div>
         {latest ? <LatestPost post={latest} /> : null}
         {rest.slice(0, 3).map((post) => (
           <PostRow key={post.id} post={post} date={formatMonth(post.date)} />

@@ -67,7 +67,7 @@ export function StarshipVideo() {
   }
 
   return (
-    <div ref={player} className={styles.player} data-reveal="media">
+    <div ref={player} className={styles.player}>
       <video
         ref={ref}
         aria-label="Starship V3 cutaway and hot-staging simulation"

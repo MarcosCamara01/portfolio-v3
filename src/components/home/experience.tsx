@@ -21,7 +21,7 @@ export function Experience() {
   return (
     <section>
       <SectionTitle>Work</SectionTitle>
-      <ul data-reveal="list">
+      <ul>
         {JOBS.map((job) => (
           <li
             key={job.when}
